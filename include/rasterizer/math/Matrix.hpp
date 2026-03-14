@@ -39,8 +39,10 @@ class Matrix {
         }
     }
 
+    
     // ---Operators---
 
+    /*---访问---*/
     /**
      * @brief 访问元素 / Access element
      * @param row 行索引 / Row index
@@ -60,6 +62,14 @@ class Matrix {
         return data[row * kCols + col];
     }
 
+ 
+
+
+
+
+
+
+    /*---运算---*/
     /**
      * @brief 矩阵加法 / Matrix addition
      * @param mat 另一矩阵 / Another matrix
@@ -112,24 +122,100 @@ class Matrix {
      * @param mat 另一矩阵 / Another matrix
      * @return 运算结果 / Result matrix
      */
-    template<int N>
-    Matrix<T,Rows,N> operator*(const Matrix<T,Cols,N>& mat) const {
-        Matrix<T,Rows,N> result(T{});
+    template <int N>
+    Matrix<T, Rows, N> operator*(const Matrix<T, Cols, N>& mat) const {
+        if(kCols != mat.kRows) {
+            throw std::runtime_error
+            ("A's Cols not equals B's Rows.");
+        }
+
+        Matrix<T, Rows, N> result(T{});
         // 若乘法是AB，则this是A 而mat为B cij = sigma k:1->n aik*bkj;
-        int m = kRows;          // m是A矩阵的总行数
-        int s = mat.kCols;      // s是B矩阵的总列数
+        int m = kRows;      // m是A矩阵的总行数
+        int s = mat.kCols;  // s是B矩阵的总列数
         int n = kCols;
 
-        for (int i=0; i<m; ++i) {
-            for (int j=0; j<s; ++j) {
+        for (int i = 0; i < m; ++i) {
+            for (int j = 0; j < s; ++j) {
                 auto sum = T{};
-                for (int k=0; k<n; ++k) {
-                    sum += (*this)(i,k) * mat(k,j);
+                for (int k = 0; k < n; ++k) {
+                    sum += (*this)(i, k) * mat(k, j);
                 }
-                result(i,j) = sum;
+                result(i, j) = sum;
             }
         }
         return result;
+    }
+
+    // ---Method---
+    
+     /**
+     * @brief 行列式
+     * @return 该矩阵的行列式
+     */
+    T det() const {
+
+        if (kCols!=kRows) {
+            throw std::runtime_error
+            ("this matrix is not square.");
+        }
+
+        // 简单情况直接算出结果
+        if (kRows == 2 && kCols == 2) {
+            return data[0] * data[3] - data[1] * data[2];
+        }
+        if (kRows == 3 && kCols == 3) {
+            return data[0] * data[4] * data[8]
+                 + data[1] * data[5] * data[6]
+                 + data[2] * data[3] * data[7]
+                 - data[2] * data[4] * data[6]
+                 - data[1] * data[3] * data[8]
+                 - data[0] * data[5] * data[7];
+        }
+        // 更复杂的情况用拉普拉斯展开
+        T result = T{};
+        for (int j = 0; j < kCols; ++j) {
+            Matrix<T, kRows - 1, kCols - 1> minor;
+            for (int i = 1; i < kRows; ++i) {
+                for (int k = 0; k < j; ++k) {
+                    minor(i - 1, k) = (*this)(i, k);
+                }
+                for (int k = j + 1; k < kCols; ++k) {
+                    minor(i - 1, k - 1) = (*this)(i, k);
+                }
+            }
+            T cofactor = minor.det();
+            if (j % 2 == 1) cofactor = -cofactor;
+            result += (*this)(0, j) * cofactor;
+        }
+        return result;
+    }
+
+    /**
+     * @brief 矩阵转置
+     * @return 该矩阵的转置矩阵
+     */
+    Matrix<T, kCols, kRows> transpose() const {
+        Matrix<T, kCols, kRows> result(T{});
+        for (int i = 0; i < kRows; ++i) {
+            for (int j = 0; j < kCols; ++j) {
+                result(j,i) = (*this)(i,j);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * @brief 矩阵求逆
+     * @return 该矩阵的逆
+     */
+    Matrix inverse() const {
+        if (det() == T{}) {
+            throw std::runtime_error("Matrix is singular, cannot invert");
+        }
+        
+        // 高斯-约旦消元法实现
+        
     }
 
 };  // class Matrix<T>
@@ -149,5 +235,7 @@ using Matrix3d = Matrix<double, 3, 3>;
 using Matrix4 = Matrix<int, 4, 4>;
 using Matrix4f = Matrix<float, 4, 4>;
 using Matrix4d = Matrix<double, 4, 4>;
+
+
 
 }  // namespace rasterizer
