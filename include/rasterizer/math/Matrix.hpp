@@ -224,13 +224,16 @@ class Matrix {
         // [a b c | 1 0 0]
         // [d e f | 0 1 0]
         // [g h i | 0 0 1]
-        std::vector<std::vector<T>> aug(n, std::vector<T>(n * 2));
+        // 使用一维vector保持连续内存，提高缓存命中率
+        // a[i][j] -> aug[i * (2*n) + j]
+        std::vector<T> aug(n * n * 2);
 
         // 第2步：填入原矩阵A（左半部分）
 
         for (int i = 0; i < n; ++i) {       // 遍历每一行
             for (int j = 0; j < n; ++j) {   // 遍历每一列
-                aug[i][j] = (*this)(i, j);  // 把原矩阵的元素填入左半部分
+                // aug[i][j]
+                aug[i * (2 * n) + j] = (*this)(i, j);  // 把原矩阵的元素填入左半部分
             }
         }
 
@@ -239,9 +242,11 @@ class Matrix {
         for (int i = 0; i < n; ++i) {      // 遍历每一行
             for (int j = 0; j < n; ++j) {  // 遍历每一列
                 if (i == j) {              // 对角线位置填1
-                    aug[i][j + n] = T{1};  // 右半部分的列索引要偏移n
+                    // aug[i][j+n]
+                    aug[i * (2 * n) + j + n] = T{1};  // 右半部分的列索引要偏移n
                 } else {                   // 非对角线位置填0
-                    aug[i][j + n] = T{};
+                    // aug[i][j+n]
+                    aug[i * (2 * n) + j + n] = T{};
                 }
             }
         }
@@ -250,34 +255,40 @@ class Matrix {
 
         // 目标：把左边的A变成单位矩阵I，同时右边自动变成A的逆矩阵
         for (int k = 0; k < n; ++k) {  // 遍历对角线单位
-            // 寻找主元
+            // 寻找主元（绝对值最大）
             // 寻找当前对角线元素所在列的最大值 之后让这个最大值所在的行交换变为第0行
             int max_row = k;
             for (int i = k; i < n; ++i) {
-                if (aug[max_row][k] < aug[i][k]) {
+                // aug[max_row][k] < aug[i][k]
+                if (std::abs(aug[max_row * (2 * n) + k]) < std::abs(aug[i * (2 * n) + k])) {
                     max_row = i;
                 }
             }  // max_row已经指向了该列最大数所在的行了
 
             // 交换当前第k行和第max_row行的元素（整个增广矩阵）
             for (int j = 0; j < 2 * n; ++j) {
-                std::swap(aug[max_row][j], aug[k][j]);
+                // swap(aug[max_row][j], aug[k][j])
+                std::swap(aug[max_row * (2 * n) + j], aug[k * (2 * n) + j]);
             }
 
             // 对当前行归一化(使主元为1)（整个行）
-            T pivot = aug[k][k];
+            // aug[k][k]
+            T pivot = aug[k * (2 * n) + k];
             if (std::abs(pivot) < std::numeric_limits<T>::epsilon()) {
                 throw std::runtime_error("Matrix is singular, cannot invert");
             }
             for (int j = 0; j < 2 * n; ++j) {
-                aug[k][j] /= pivot;
+                // aug[k][j] /= pivot
+                aug[k * (2 * n) + j] /= pivot;
             }
 
             for (int i = 0; i < n; ++i) {
                 if (i != k) {
-                    T factor = aug[i][k];
+                    // aug[i][k]
+                    T factor = aug[i * (2 * n) + k];
                     for (int j = 0; j < 2 * n; ++j) {
-                        aug[i][j] = aug[i][j] - (factor * aug[k][j]);
+                        // aug[i][j] = aug[i][j] - factor * aug[k][j]
+                        aug[i * (2 * n) + j] = aug[i * (2 * n) + j] - (factor * aug[k * (2 * n) + j]);
                     }
                 }
             }
@@ -286,7 +297,8 @@ class Matrix {
         Matrix result;
         for (int i = 0; i < n; ++i) {
             for (int j = 0; j < n; ++j) {
-                result[i][j] = aug[i][j + n];
+                // aug[i][j+n]
+                result[i][j] = aug[i * (2 * n) + j + n];
             }
         }
         return result;
