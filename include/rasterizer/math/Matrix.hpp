@@ -3,8 +3,10 @@
 #include <cmath>
 #include <cstdlib>
 #include <initializer_list>
+#include <limits>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 namespace rasterizer {
 /*---通过代理类实现方括号访问---*/
@@ -222,7 +224,7 @@ class Matrix {
         // [a b c | 1 0 0]
         // [d e f | 0 1 0]
         // [g h i | 0 0 1]
-        T aug[n][n * 2];
+        std::vector<std::vector<T>> aug(n, std::vector<T>(n * 2));
 
         // 第2步：填入原矩阵A（左半部分）
 
@@ -264,6 +266,9 @@ class Matrix {
 
             // 对当前行归一化(使主元为1)（整个行）
             T pivot = aug[k][k];
+            if (std::abs(pivot) < std::numeric_limits<T>::epsilon()) {
+                throw std::runtime_error("Matrix is singular, cannot invert");
+            }
             for (int j = 0; j < 2 * n; ++j) {
                 aug[k][j] /= pivot;
             }
