@@ -1,11 +1,27 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
-#include <cstddef>
+#include <cstdlib>
 #include <initializer_list>
 #include <stdexcept>
+#include <utility>
 
 namespace rasterizer {
+/*---通过代理类实现方括号访问---*/
+template <typename T, int Cols>
+class RowProxy {
+    T* row_data;  // 指向某一行的指针
+
+   public:  // 重载[] 功能:获取列号元素
+    T& operator[](int col) {
+        return row_data[col];
+    }
+    const T& operator[](int col) const {
+        return row_data[col];
+    }
+    RowProxy(T* data) : row_data(data) {}
+};  // class RowProxy 代理类
+
 template <typename T, int Rows, int Cols>
 class Matrix {
    protected:
@@ -39,7 +55,6 @@ class Matrix {
         }
     }
 
-    
     // ---Operators---
 
     /*---访问---*/
@@ -62,12 +77,10 @@ class Matrix {
         return data[row * kCols + col];
     }
 
- 
-
-
-
-
-
+    /*---代理类双方括号下标访问---*/
+    RowProxy<T, Cols> operator[](int row) {
+        return RowProxy<T, Cols>(&data[row * Cols]);
+    }
 
     /*---运算---*/
     /**
@@ -124,9 +137,8 @@ class Matrix {
      */
     template <int N>
     Matrix<T, Rows, N> operator*(const Matrix<T, Cols, N>& mat) const {
-        if(kCols != mat.kRows) {
-            throw std::runtime_error
-            ("A's Cols not equals B's Rows.");
+        if (kCols != mat.kRows) {
+            throw std::runtime_error("A's Cols not equals B's Rows.");
         }
 
         Matrix<T, Rows, N> result(T{});
@@ -148,47 +160,32 @@ class Matrix {
     }
 
     // ---Method---
-    
-     /**
+
+    /**
      * @brief 行列式
      * @return 该矩阵的行列式
      */
     T det() const {
-
-        if (kCols!=kRows) {
-            throw std::runtime_error
-            ("this matrix is not square.");
+        if (kCols != kRows) {
+            throw std::runtime_error("this matrix is not square.");
         }
 
-        // 简单情况直接算出结果
+        // 1×1矩阵
+        if (kRows == 1 && kCols == 1) {
+            return data[0];
+        }
+
+        // 2×2矩阵
         if (kRows == 2 && kCols == 2) {
             return data[0] * data[3] - data[1] * data[2];
         }
+        // 3×3矩阵
         if (kRows == 3 && kCols == 3) {
-            return data[0] * data[4] * data[8]
-                 + data[1] * data[5] * data[6]
-                 + data[2] * data[3] * data[7]
-                 - data[2] * data[4] * data[6]
-                 - data[1] * data[3] * data[8]
-                 - data[0] * data[5] * data[7];
+            return data[0] * data[4] * data[8] + data[1] * data[5] * data[6] + data[2] * data[3] * data[7] - data[2] * data[4] * data[6] - data[1] * data[3] * data[8] - data[0] * data[5] * data[7];
         }
-        // 更复杂的情况用拉普拉斯展开
-        T result = T{};
-        for (int j = 0; j < kCols; ++j) {
-            Matrix<T, kRows - 1, kCols - 1> minor;
-            for (int i = 1; i < kRows; ++i) {
-                for (int k = 0; k < j; ++k) {
-                    minor(i - 1, k) = (*this)(i, k);
-                }
-                for (int k = j + 1; k < kCols; ++k) {
-                    minor(i - 1, k - 1) = (*this)(i, k);
-                }
-            }
-            T cofactor = minor.det();
-            if (j % 2 == 1) cofactor = -cofactor;
-            result += (*this)(0, j) * cofactor;
-        }
-        return result;
+
+        // 4×4及以上暂不支持
+        return T{};
     }
 
     /**
@@ -199,7 +196,7 @@ class Matrix {
         Matrix<T, kCols, kRows> result(T{});
         for (int i = 0; i < kRows; ++i) {
             for (int j = 0; j < kCols; ++j) {
-                result(j,i) = (*this)(i,j);
+                result(j, i) = (*this)(i, j);
             }
         }
         return result;
@@ -210,14 +207,101 @@ class Matrix {
      * @return 该矩阵的逆
      */
     Matrix inverse() const {
-        if (det() == T{}) {
-            throw std::runtime_error("Matrix is singular, cannot invert");
+        // 先检查是否为方阵
+        if (kRows != kCols) {
+            throw std::runtime_error("Matrix is not square, cannot invert");
         }
-        
-        // 高斯-约旦消元法实现
-        
-    }
+        // 高斯约旦法（4×4及以上需要非奇异，否则会除以0）
+        const int n = kRows;  // 矩阵维度（行数=列数，因为是方阵）
 
+        // 第1步：创建增广矩阵
+
+        // 增广矩阵 = [A | I]，大小是 n × 2n
+        // 左边是原矩阵A，右边是单位矩阵I
+        // 例如 3×3 矩阵的增广矩阵：
+        // [a b c | 1 0 0]
+        // [d e f | 0 1 0]
+        // [g h i | 0 0 1]
+        T aug[n][n * 2];
+
+        // 第2步：填入原矩阵A（左半部分）
+
+        for (int i = 0; i < n; ++i) {       // 遍历每一行
+            for (int j = 0; j < n; ++j) {   // 遍历每一列
+                aug[i][j] = (*this)(i, j);  // 把原矩阵的元素填入左半部分
+            }
+        }
+
+        // 第3步：填入单位矩阵I（右半部分）
+
+        for (int i = 0; i < n; ++i) {      // 遍历每一行
+            for (int j = 0; j < n; ++j) {  // 遍历每一列
+                if (i == j) {              // 对角线位置填1
+                    aug[i][j + n] = T{1};  // 右半部分的列索引要偏移n
+                } else {                   // 非对角线位置填0
+                    aug[i][j + n] = T{};
+                }
+            }
+        }
+
+        // 第4步：高斯-约旦消元
+
+        // 目标：把左边的A变成单位矩阵I，同时右边自动变成A的逆矩阵
+        for (int k = 0; k < n; ++k) {  // 遍历对角线单位
+            // 寻找主元
+            // 寻找当前对角线元素所在列的最大值 之后让这个最大值所在的行交换变为第0行
+            int max_row = k;
+            for (int i = k; i < n; ++i) {
+                if (aug[max_row][k] < aug[i][k]) {
+                    max_row = i;
+                }
+            }  // max_row已经指向了该列最大数所在的行了
+
+            // 交换当前第k行和第max_row行的元素（整个增广矩阵）
+            for (int j = 0; j < 2 * n; ++j) {
+                std::swap(aug[max_row][j], aug[k][j]);
+            }
+
+            // 对当前行归一化(使主元为1)（整个行）
+            T pivot = aug[k][k];
+            for (int j = 0; j < 2 * n; ++j) {
+                aug[k][j] /= pivot;
+            }
+
+            for (int i = 0; i < n; ++i) {
+                if (i != k) {
+                    T factor = aug[i][k];
+                    for (int j = 0; j < 2 * n; ++j) {
+                        aug[i][j] = aug[i][j] - (factor * aug[k][j]);
+                    }
+                }
+            }
+        }  // 对角线元素遍历完毕
+        // 取出右侧
+        Matrix result;
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                result[i][j] = aug[i][j + n];
+            }
+        }
+        return result;
+    }  // invers end
+
+    /**
+     * @brief 近似运算：把接近0的值设为0（精度1e-6）
+     * @return 近似后的矩阵
+     */
+    Matrix approximate() const {
+        Matrix result = (*this);
+        const T epsilon = T{1e-5f};
+        for (int i = 0; i < kSize; ++i) {
+            result.data[i]=data[i];
+            if (std::abs(result.data[i])<=epsilon) {
+                result.data[i]=0;
+            }
+        }
+        return result;
+    }
 };  // class Matrix<T>
 
 // ---Type Aliases---
@@ -235,7 +319,5 @@ using Matrix3d = Matrix<double, 3, 3>;
 using Matrix4 = Matrix<int, 4, 4>;
 using Matrix4f = Matrix<float, 4, 4>;
 using Matrix4d = Matrix<double, 4, 4>;
-
-
 
 }  // namespace rasterizer
