@@ -275,10 +275,11 @@ class Vector {
      */
     Vector<T, N> normalize() const {
         const T epsilon = T{1e-6f};
-        if (std::abs(length()) < epsilon) {
+        T len = length();
+        if (std::abs(len) < epsilon) {
             throw std::runtime_error("Cannot normalize zero vector");
         }
-        return data * (T{1} / length());
+        return data * (T{1} / len);
     }
 
     /**
