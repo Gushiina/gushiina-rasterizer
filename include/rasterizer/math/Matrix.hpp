@@ -1,3 +1,10 @@
+/**
+ * @file Matrix.hpp
+ * @brief 矩阵类定义
+ * @author Gushiina
+ * @version 1.0
+ */
+
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -9,43 +16,93 @@
 #include <vector>
 
 namespace rasterizer {
-/*---通过代理类实现方括号访问---*/
+
+/**
+ * @class RowProxy
+ * @brief 矩阵行代理类
+ * @details 用于实现Matrix的[]重载，使a[i][j]语法可用
+ * @tparam T 数据类型
+ * @tparam Cols 列数
+ */
 template <typename T, int Cols>
 class RowProxy {
     T* row_data;  // 指向某一行的指针
 
-   public:  // 重载[] 功能:获取列号元素
+   public:
+    /**
+     * @brief 下标访问运算符
+     * @param col 列索引
+     * @return 该行第col列的元素引用
+     */
     T& operator[](int col) {
         return row_data[col];
     }
     const T& operator[](int col) const {
         return row_data[col];
     }
+    /**
+     * @brief 构造函数
+     * @param data 指向行数据的指针
+     */
     RowProxy(T* data) : row_data(data) {}
 };  // class RowProxy 代理类
 
+/**
+ * @class Matrix
+ * @brief N×M维矩阵类
+ * @details 通用矩阵类，支持基本的矩阵运算
+ * @tparam T 数据类型 (float, double, int等)
+ * @tparam Rows 行数
+ * @tparam Cols 列数
+ */
 template <typename T, int Rows, int Cols>
 class Matrix {
    protected:
+    /** @brief 一维数组存储所有矩阵元素 */
     T data[Rows * Cols];  // 1D array to store all matrix elements
 
    public:
-    // ---Template Parameters---
+    // 让Vector可以访问protected成员
+    /** @brief 友元声明，允许Vector访问Matrix的protected成员 */
+    template <typename V, int N>
+    friend class Vector;
 
+    // ==================== 模板参数 ====================
+
+    /** @brief 行数常量 */
     static constexpr int kRows = Rows;
+    /** @brief 列数常量 */
     static constexpr int kCols = Cols;
+    /** @brief 元素总数 = Rows × Cols */
     static constexpr int kSize = Rows * Cols;
 
-    // ---Constructors---
+    // ==================== 构造函数 ====================
 
-    // Default constructor
+    /**
+     * @brief 默认构造函数
+     * @details 构造一个矩阵，所有元素初始化为value
+     * @param value 初始值，默认为T{}
+     * 
+     * @code
+     * Matrix3f m;           // m是3×3零矩阵
+     * Matrix3f m(1.0f);   // m是3×3全1矩阵
+     * @endcode
+     */
     Matrix(T value = T{}) {
         for (int i = 0; i < kSize; ++i) {
             data[i] = value;
         }
     }
 
-    // Initializer list constructor
+    /**
+     * @brief 初始化列表构造函数
+     * @details 使用初始化列表构造矩阵
+     * @param list 元素列表
+     * 
+     * @code
+     * Matrix3f m({1, 2, 3, 4, 5, 6, 7, 8, 9});
+     * @endcode
+     */
     Matrix(std::initializer_list<T> list) {
         auto it = list.begin();
         for (int i = 0; i < kSize; ++i) {
@@ -57,38 +114,50 @@ class Matrix {
         }
     }
 
-    // ---Operators---
+    // ==================== 运算符 ====================
 
-    /*---访问---*/
+    /*---元素访问---*/
     /**
-     * @brief 访问元素 / Access element
-     * @param row 行索引 / Row index
-     * @param col 列索引 / Column index
-     * @return 元素的引用 / Reference to element
+     * @brief 访问元素
+     * @param row 行索引
+     * @param col 列索引
+     * @return 元素的引用
+     * 
+     * @code
+     * Matrix3f m;
+     * m(0, 0) = 1;  // 设置第0行第0列
+     * float x = m(1, 2); // 获取第1行第2列
+     * @endcode
      */
     T& operator()(int row, int col) {
         return data[row * kCols + col];
     }
     /**
-     * @brief 访问元素（只读） / Access element (read-only)
-     * @param row 行索引 / Row index
-     * @param col 列索引 / Column index
-     * @return 元素的常量引用 / Const reference to element
+     * @brief 访问元素（只读）
+     * @param row 行索引
+     * @param col 列索引
+     * @return 元素的常量引用
      */
     const T& operator()(int row, int col) const {
         return data[row * kCols + col];
     }
 
-    /*---代理类双方括号下标访问---*/
+    /**
+     * @brief 代理类双方括号下标访问
+     * @details 实现 a[i][j] 语法
+     * @param row 行索引
+     * @return 行代理对象
+     */
     RowProxy<T, Cols> operator[](int row) {
         return RowProxy<T, Cols>(&data[row * Cols]);
     }
 
     /*---运算---*/
     /**
-     * @brief 矩阵加法 / Matrix addition
-     * @param mat 另一矩阵 / Another matrix
-     * @return 运算结果 / Result matrix
+     * @brief 矩阵加法
+     * @param mat 另一矩阵
+     * @return 运算结果矩阵
+     * @note 矩阵尺寸必须相同
      */
     Matrix operator+(const Matrix& mat) const {
         // Compile-time check
@@ -102,9 +171,10 @@ class Matrix {
         return result;
     }
     /**
-     * @brief 矩阵减法 / Matrix subtraction
-     * @param mat 另一矩阵 / Another matrix
-     * @return 运算结果 / Result matrix
+     * @brief 矩阵减法
+     * @param mat 另一矩阵
+     * @return 运算结果矩阵
+     * @note 矩阵尺寸必须相同
      */
     Matrix operator-(const Matrix& mat) const {
         // Compile-time check
@@ -128,6 +198,19 @@ class Matrix {
         Matrix result;
         for (int i = 0; i < mat.kSize; ++i) {
             result.data[i] = scalar * mat.data[i];
+        }
+        return result;
+    }
+
+    /**
+     * @brief 数乘: matrix * scalar
+     * @param scalar 标量
+     * @return 运算结果矩阵
+     */
+    Matrix operator*(T scalar) const {
+        Matrix result;
+        for (int i = 0; i < kSize; ++i) {
+            result.data[i] = data[i] * scalar;
         }
         return result;
     }
@@ -208,7 +291,7 @@ class Matrix {
      * @brief 矩阵求逆
      * @return 该矩阵的逆
      */
-    Matrix inverse() const {
+    Matrix<T, Rows, Cols> inverse() const {
         // 先检查是否为方阵
         if (kRows != kCols) {
             throw std::runtime_error("Matrix is not square, cannot invert");
@@ -294,7 +377,7 @@ class Matrix {
             }
         }  // 对角线元素遍历完毕
         // 取出右侧
-        Matrix result;
+        Matrix<T, Rows, Cols> result;
         for (int i = 0; i < n; ++i) {
             for (int j = 0; j < n; ++j) {
                 // aug[i][j+n]
@@ -308,8 +391,8 @@ class Matrix {
      * @brief 近似运算：把接近0的值设为0（精度1e-6）
      * @return 近似后的矩阵
      */
-    Matrix approximate() const {
-        Matrix result = (*this);
+    Matrix<T, Rows, Cols> approximate() const {
+        Matrix<T, Rows, Cols> result = (*this);
         const T epsilon = T{1e-5f};
         for (int i = 0; i < kSize; ++i) {
             result.data[i]=data[i];
