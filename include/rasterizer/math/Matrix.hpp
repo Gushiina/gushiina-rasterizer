@@ -395,10 +395,11 @@ class Matrix {
         Matrix<T, Rows, Cols> result = (*this);
         const T epsilon = T{1e-5f};
         for (int i = 0; i < kSize; ++i) {
-            result.data[i]=data[i];
-            if (std::abs(result.data[i])<=epsilon) {
-                result.data[i]=0;
+            T val = data[i];
+            if (std::abs(val) <= epsilon) {
+                val = T{};
             }
+            result.data[i] = val;
         }
         return result;
     }

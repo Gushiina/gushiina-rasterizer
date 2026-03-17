@@ -1,7 +1,7 @@
 /**
  * @file Vector.hpp
  * @brief 向量类定义
- * @author Your Name
+ * @author Gushiina
  * @version 1.0
  */
 
@@ -73,7 +73,7 @@ class Vector {
      */
     Vector(std::initializer_list<T> list) : data(list) {} 
 
-    /**
+    /** 
      * @brief 从Matrix构造
      * @details 从列矩阵创建向量
      * 
@@ -105,7 +105,7 @@ class Vector {
 
     /**
      * @brief 下标运算符
-     * @brief 按索引访问元素
+     * @details 按索引访问元素
      * 
      * @param i 索引 (0到N-1)
      * @return 索引i处元素的引用
@@ -121,7 +121,7 @@ class Vector {
 
     /**
      * @brief 函数调用运算符
-     * @brief 元素访问（另一种语法）
+     * @details 元素访问（另一种语法）
      * 
      * @param i 索引 (0到N-1)
      * @return 索引i处元素的引用
@@ -220,6 +220,29 @@ class Vector {
     }
 
     /**
+     * @brief 夹角余弦
+     * @details 计算两个向量的夹角余弦值: cosθ = (a·b) / (|a| × |b|)
+     * 
+     * @param other 另一个同维度向量
+     * @return T 夹角余弦值（-1到1之间）
+     * 
+     * @code
+     * Vector3f a({1, 0, 0});
+     * Vector3f b({0, 1, 0});
+     * float cos = a.angle_cos(b);  // cos = 0 (90度)
+     * @endcode
+     */
+    T angle_cos(const Vector& other) const {
+        T len1 = length();
+        T len2 = other.length();
+        const T epsilon = T{1e-6f};
+        if (std::abs(len1) < epsilon || std::abs(len2) < epsilon) {
+            throw std::runtime_error("Cannot compute angle for zero vector");
+        }
+        return dot(other) / (len1 * len2);
+    }
+
+    /**
      * @brief 向量长度（模）
      * @details 计算欧几里得长度: |v| = √(x² + y² + z² + ...)
      * 
@@ -232,8 +255,8 @@ class Vector {
      */
     T length() const {
         T quad_sum = T{};
-        for(auto val : data.data){
-            quad_sum += val * val;
+        for (int i = 0; i < N; ++i) {
+            quad_sum += (*this)(i) * (*this)(i);
         }
         return std::sqrt(quad_sum);
     }
@@ -251,6 +274,10 @@ class Vector {
      * @endcode
      */
     Vector<T, N> normalize() const {
+        const T epsilon = T{1e-6f};
+        if (std::abs(length()) < epsilon) {
+            throw std::runtime_error("Cannot normalize zero vector");
+        }
         return data * (T{1} / length());
     }
 
