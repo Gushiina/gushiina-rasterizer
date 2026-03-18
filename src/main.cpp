@@ -1,6 +1,7 @@
 #include <iostream>
 #include "rasterizer/math/Matrix.hpp"
 #include "rasterizer/math/Vector.hpp"
+#include "rasterizer/core/Mesh.hpp"
 
 using namespace rasterizer;
 
@@ -60,6 +61,35 @@ int main() {
 
     Matrix3f result = m1 * m1i;
     printMatrix3x3(result.approximate(), "m1 * m1.inverse() (should be identity)");
+
+    std::cout << "=== Mesh Test ===\n\n";
+
+    Mesh mesh;
+    try {
+        mesh.load_obj("cube.obj");
+        std::cout << "Load OBJ success!\n";
+        std::cout << "Vertices: " << mesh.verts.size() << "\n";
+        std::cout << "Normals: " << mesh.normals.size() << "\n";
+        std::cout << "Texcoords: " << mesh.texcoords.size() << "\n";
+        std::cout << "Faces: " << mesh.faces.size() << "\n\n";
+
+        std::cout << "=== Vertices ===\n";
+        for (size_t i = 0; i < mesh.verts.size(); ++i) {
+            std::cout << "v" << i << ": (" << mesh.verts[i].x() << ", " 
+                      << mesh.verts[i].y() << ", " << mesh.verts[i].z() << ")\n";
+        }
+
+        std::cout << "\n=== Face indices ===\n";
+        for (size_t i = 0; i < mesh.faces.size(); ++i) {
+            std::cout << "face" << i << ": ";
+            for (auto& idx : mesh.faces[i]) {
+                std::cout << "(" << idx.v << "," << idx.vt << "," << idx.vn << ") ";
+            }
+            std::cout << "\n";
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << "\n";
+    }
 
     std::cout << "=== All tests passed! ===\n";
 

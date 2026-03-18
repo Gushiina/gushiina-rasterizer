@@ -388,12 +388,12 @@ class Matrix {
     }  // invers end
 
     /**
-     * @brief 近似运算：把接近0的值设为0（精度1e-6）
+     * @brief 近似运算：把接近0的值设为0（精度1e-5）
      * @return 近似后的矩阵
      */
     Matrix<T, Rows, Cols> approximate() const {
         Matrix<T, Rows, Cols> result = (*this);
-        const T epsilon = T{1e-6f};
+        const T epsilon = T{1e-5f};
         for (int i = 0; i < kSize; ++i) {
             T val = data[i];
             if (std::abs(val) <= epsilon) {

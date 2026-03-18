@@ -1,0 +1,37 @@
+# Cube OBJ with v, vt, vn for testing
+# Vertices
+v -1.0 -1.0 -1.0
+v  1.0 -1.0 -1.0
+v  1.0  1.0 -1.0
+v -1.0  1.0 -1.0
+v -1.0 -1.0  1.0
+v  1.0 -1.0  1.0
+v  1.0  1.0  1.0
+v -1.0  1.0  1.0
+
+# Texture coordinates
+vt 0.0 0.0
+vt 1.0 0.0
+vt 1.0 1.0
+vt 0.0 1.0
+
+# Normals
+vn  0.0  0.0 -1.0
+vn  0.0  0.0  1.0
+vn  0.0 -1.0  0.0
+vn  0.0  1.0  0.0
+vn -1.0  0.0  0.0
+vn  1.0  0.0  0.0
+
+# f 1 2 3 - only vertices (quad)
+f 1 2 3 4
+
+# f 1/2 3/4 - vertices + texture
+f 5/1 6/2 7/3 8/4
+
+# f 1//2 3//1 - vertices + normals
+f 1//1 2//1 3//1
+f 1//1 3//1 4//1
+
+# f 1/1/1 2/2/2 - vertices + texture + normals (quad)
+f 5/1/2 6/2/2 7/3/2 8/4/2

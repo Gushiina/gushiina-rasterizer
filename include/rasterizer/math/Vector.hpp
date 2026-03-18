@@ -378,6 +378,50 @@ class Vector {
      * @return Vector scalar × v的结果
      */
     friend Vector operator*(T scalar, const Vector& v) { return scalar * v.data; }
+
+    // ==================== 齐次坐标转换 ====================
+
+    /**
+     * @brief 齐次化
+     * @details 将N维坐标转换为N+1维齐次坐标（最后一维=1）
+     * @return Vector<T, N+1> 齐次坐标
+     * 
+     * @code
+     * Vector3f v({1, 2, 3});
+     * auto h = v.homogeneous();  // h = (1, 2, 3, 1)
+     * @endcode
+     */
+    Vector<T, N + 1> homogeneous() const {
+        Vector<T, N + 1> result;
+        for (int i = 0; i < N; ++i) {
+            result(i) = (*this)(i);
+        }
+        result(N) = T{1};
+        return result;
+    }
+
+    /**
+     * @brief 去齐次化（笛卡尔化）
+     * @details 将N维齐次坐标转换为N-1维笛卡尔坐标（除以最后一维）
+     * @return Vector<T, N-1> 笛卡尔坐标
+     * @throws std::runtime_error 如果最后一维为0
+     * 
+     * @code
+     * Vector4f h({1, 2, 3, 2});
+     * auto v = h.dehomogeneous();  // v = (0.5, 1, 1.5)
+     * @endcode
+     */
+    Vector<T, N - 1> dehomogeneous() const {
+        T w = (*this)(N - 1);
+        if (w == T{}) {
+            throw std::runtime_error("Cannot dehomogeneous: w = 0");
+        }
+        Vector<T, N - 1> result;
+        for (int i = 0; i < N - 1; ++i) {
+            result(i) = (*this)(i) / w;
+        }
+        return result;
+    }
 };
 
 // ==================== 类型别名 ====================
