@@ -1,6 +1,7 @@
 #include <iostream>
 #include "rasterizer/math/Matrix.hpp"
 #include "rasterizer/math/Vector.hpp"
+#include "rasterizer/math/Transform.hpp"
 #include "rasterizer/core/Mesh.hpp"
 
 using namespace rasterizer;
@@ -92,6 +93,44 @@ int main() {
     }
 
     std::cout << "=== All tests passed! ===\n";
+
+    std::cout << "\n=== MVP Transform Test ===\n\n";
+
+    Matrix4f model = Transform::translation(0, 0, 0) * Transform::rotation_y(3.14159f / 4);
+    std::cout << "Model Matrix:\n";
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            std::cout << model(i, j) << " ";
+        }
+        std::cout << "\n";
+    }
+
+    Matrix4f view = Transform::lookAt({0, 0, 5}, {0, 0, 0}, {0, 1, 0});
+    std::cout << "\nView Matrix:\n";
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            std::cout << view(i, j) << " ";
+        }
+        std::cout << "\n";
+    }
+
+    Matrix4f proj = Transform::perspective(3.14159f / 3, 800.0f / 600, 0.1f, 100.0f);
+    std::cout << "\nProjection Matrix:\n";
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            std::cout << proj(i, j) << " ";
+        }
+        std::cout << "\n";
+    }
+
+    Matrix4f mvp = proj * view * model;
+    std::cout << "\nMVP Matrix:\n";
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            std::cout << mvp(i, j) << " ";
+        }
+        std::cout << "\n";
+    }
 
     return 0;
 }

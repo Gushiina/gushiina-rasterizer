@@ -1,3 +1,5 @@
+#pragma once
+
 #include "rasterizer/math/Transform.hpp"
 
 #include <cmath>
@@ -111,7 +113,7 @@ Matrix4f Transform::perspective(float fov, float aspect, float near, float far) 
         0, 1.0f / tan_half_fov, 0, 0,
         0, 0, (far + near) / (near - far), (2.0f * far * near) / (near - far),
         0, 0, -1.0f, 0;
-
+    
     return m;
 }
 

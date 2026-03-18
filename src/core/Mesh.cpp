@@ -1,3 +1,4 @@
+#pragma once
 #include "rasterizer/core/Mesh.hpp"
 
 #include <algorithm>
@@ -63,17 +64,17 @@ void Mesh::load_obj(const std::string& file_path) {
                 // 1 or 1/2 or 1//2 or 1/2/3
 
                 // 查找'/'的位置 , 利用 find 查询失败会返回-1
-                int pos1 = elem_temp.find('/');
-                int pos2 = elem_temp.find('/', pos1 + 1);
+                size_t pos1 = elem_temp.find('/');
+                size_t pos2 = elem_temp.find('/', pos1 + 1);
 
                 // 没有'/':
-                if (pos1 == -1) {
+                if (pos1 == std::string::npos) {
                     int v = std::stoi(elem_temp) - 1;  // obj的索引都是1开头
                     FaceIndex f_idx{v, -1, -1};
                     face.push_back(f_idx);
                 }
                 // 一个'/':
-                if (pos1 != -1 && pos2 == -1) {
+                if (pos1 != std::string::npos && pos2 == std::string::npos) {
                     std::replace(elem_temp.begin(), elem_temp.end(), '/', ' ');
                     int v, vt;
                     std::istringstream idx_iss(elem_temp);
@@ -82,7 +83,7 @@ void Mesh::load_obj(const std::string& file_path) {
                     face.push_back(f_idx);
                 }
                 // 两个'/':
-                if (pos1 != -1 && pos2 != -1) {
+                if (pos1 != std::string::npos && pos2 != std::string::npos) {
                     if (pos2 - pos1 == 1) {
                         std::replace(elem_temp.begin(), elem_temp.end(), '/', ' ');
                         int v, vn;
@@ -102,7 +103,7 @@ void Mesh::load_obj(const std::string& file_path) {
             }
 
             // 计量处理
-            int size = face.size();
+            size_t size = face.size();
 
             if (size < 3) {
                 // 除去不合法情况(跳过这个点的存储)
