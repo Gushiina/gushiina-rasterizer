@@ -245,12 +245,10 @@ class Matrix {
     }
 
     Matrix& operator<<(T value) {
-        if (insert_index_ < kSize) {
-            data[insert_index_++] = value;
-        }
         if (insert_index_ >= kSize) {
-            insert_index_ = 0;
+            throw std::runtime_error("Matrix insertion index out of bounds");
         }
+        data[insert_index_++] = value;
         return *this;
     }
 
