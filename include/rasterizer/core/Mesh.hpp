@@ -97,9 +97,7 @@ class Mesh {
                         int v, vt;
                         std::istringstream idx_iss(elem_temp);
                         idx_iss >> v >> vt;
-                        FaceIndex f_idx{v, vt, -1};
-                        f_idx.v -= 1;
-                        f_idx.vt -= 1;
+                        FaceIndex f_idx{v - 1, vt - 1, -1};
                         face.push_back(f_idx);
                     }
                     // 两个'/':
@@ -109,17 +107,14 @@ class Mesh {
                             int v, vn;
                             std::istringstream idx_iss(elem_temp);
                             idx_iss >> v >> vn;
-                            FaceIndex f_idx{v, -1, vn};
+                            FaceIndex f_idx{v - 1, -1, vn - 1};
                             face.push_back(f_idx);
                         } else {
                             std::replace(elem_temp.begin(), elem_temp.end(), '/', ' ');
                             int v, vt, vn;
                             std::istringstream idx_iss(elem_temp);
                             idx_iss >> v >> vt >> vn;
-                            FaceIndex f_idx{v, vt, vn};
-                            f_idx.v -= 1;
-                            f_idx.vt -= 1;
-                            f_idx.vn -= 1;
+                            FaceIndex f_idx{v - 1, vt - 1, vn - 1};
                             face.push_back(f_idx);
                         }
                     }
