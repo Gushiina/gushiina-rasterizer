@@ -58,8 +58,8 @@ class RowProxy {
 template <typename T, int Rows, int Cols>
 class Matrix {
    protected:
-    /** @brief 一维数组存储所有矩阵元素 */
-    T data[Rows * Cols];  // 1D array to store all matrix elements
+    T data[Rows * Cols];
+    int insert_index_ = 0;  // 用于重载"<<" 可以实现分批输入
 
    public:
     // 让Vector可以访问protected成员
@@ -243,6 +243,22 @@ class Matrix {
         }
         return result;
     }
+
+    Matrix& operator<<(T value) {
+        if (insert_index_ < kSize) {
+            data[insert_index_++] = value;
+        }
+        if (insert_index_ >= kSize) {
+            insert_index_ = 0;
+        }
+        return *this;
+    }
+
+    Matrix& operator,(T value) {
+        return (*this) << value;
+    }
+
+    void reset_insert_index() { insert_index_ = 0; }
 
     // ---Method---
 
