@@ -1,5 +1,7 @@
 CompileFlags:
   Add:
     - -std=c++20
+    - -IC:/cpp_include/glfw-3.4/include
+    - -ID:/workplace/rasterizer/include
 
 CompilationDatabase: ./build

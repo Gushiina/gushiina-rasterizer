@@ -1,5 +1,3 @@
-#pragma once
-
 #include "rasterizer/math/Transform.hpp"
 
 #include <cmath>

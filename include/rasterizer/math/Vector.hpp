@@ -471,4 +471,20 @@ using Vector4d = Vector<double, 4>;
 
 // @}
 
+// Matrix * Vector operator
+#include "rasterizer/math/Matrix.hpp"
+
+template <typename T, int Rows, int Cols>
+Vector<T, Rows> operator*(const Matrix<T, Rows, Cols>& mat, const Vector<T, Cols>& vec) {
+    Vector<T, Rows> result(T{});
+    for (int i = 0; i < Rows; ++i) {
+        T sum = T{};
+        for (int j = 0; j < Cols; ++j) {
+            sum += mat(i, j) * vec(j);
+        }
+        result(i) = sum;
+    }
+    return result;
+}
+
 }  // namespace rasterizer
