@@ -19,7 +19,7 @@ class Color {
         return Color(Vector3f{255, 255, 255});
     }
     static Color get_black() {
-        return Color(Vector3f{255, 255, 255});
+        return Color(Vector3f{0, 0, 0});
     }
 };
 
