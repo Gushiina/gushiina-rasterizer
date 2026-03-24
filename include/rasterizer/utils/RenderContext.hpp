@@ -3,16 +3,16 @@
  * @brief 渲染上下文 - 集中管理所有渲染状态
  * @author Gushiina
  * @version 1.0
- * 
+ *
  * @note 属于 utils 工具类模块
  * @note 采用方案A：状态集中管理，各模块通过 RenderContext 获取状态
  */
 
 #pragma once
 
-#include "rasterizer/math/Matrix.hpp"
 #include "rasterizer/Viewport.hpp"
 #include "rasterizer/core/Color.hpp"
+#include "rasterizer/math/Matrix.hpp"
 
 namespace rasterizer {
 
@@ -20,85 +20,93 @@ namespace rasterizer {
  * @class RenderContext
  * @brief 渲染上下文类
  * @details 集中管理渲染所需的所有状态：矩阵变换、视口、光照、渲染选项等
- * 
+ *
  * @note 各渲染模块（VertexShader, FragmentShader等）通过 RenderContext 获取状态
  * @note 避免了到处传参，同时保持模块间的松耦合
  */
 class RenderContext {
-public:
+   public:
     // ==================== 矩阵状态 ====================
-    
-    Matrix4f model;      // 模型矩阵
-    Matrix4f view;       // 视图矩阵
+
+    Matrix4f model;       // 模型矩阵
+    Matrix4f view;        // 视图矩阵
     Matrix4f projection;  // 投影矩阵
-    Matrix4f mvp;        // MVP矩阵（自动计算：projection * view * model）
-    
+    Matrix4f mvp;         // MVP矩阵（自动计算：projection * view * model）
+
     // ==================== 视口 ====================
-    
-    Viewport viewport;   // 视口参数
-    
+
+    Viewport viewport;  // 视口参数
+
     // ==================== 清屏颜色 ====================
-    
+
     Color clear_color{Vector3f{0, 0, 0}};  // 清屏颜色，默认黑色
-    
+
     // ==================== 渲染状态开关 ====================
-    
+
     bool depth_test_enabled = true;   // 深度测试开关
-    bool depth_write_enabled = true; // 深度写入开关
+    bool depth_write_enabled = true;  // 深度写入开关
     bool blending_enabled = false;    // 混合开关
     bool cull_face_enabled = false;   // 面剔除开关
-    
+
     // ==================== 光照参数 ====================
-    
-    Color ambient_color{Vector3f{50, 50, 50}};    // 环境光颜色
-    Color diffuse_color{Vector3f{200, 200, 200}}; // 漫反射颜色
-    Color specular_color{Vector3f{255, 255, 255}};// 镜面反射颜色
-    
-    Vector3f light_position{Vector3f{5, 5, 5}};   // 光源位置
+
+    Color ambient_color{Vector3f{50, 50, 50}};      // 环境光颜色
+    Color diffuse_color{Vector3f{200, 200, 200}};   // 漫反射颜色
+    Color specular_color{Vector3f{255, 255, 255}};  // 镜面反射颜色
+
+    Vector3f light_position{Vector3f{5, 5, 5}};  // 光源位置
     Color light_color{Vector3f{255, 255, 255}};  // 光源颜色
     float shininess = 32.0f;                     // 高光系数
-    
+
     // ==================== 构造函数 ====================
-    
+
     RenderContext();
-    
+
     // ==================== 矩阵设置接口 ====================
-    
-    void setModel(const Matrix4f& m);
-    void setView(const Matrix4f& m);
-    void setProjection(const Matrix4f& m);
-    void setMatrices(const Matrix4f& model, const Matrix4f& view, const Matrix4f& projection);
-    
+
+    void setModel(const Matrix4f& m) { model = m; };
+    void setView(const Matrix4f& m) { view = m; };
+    void setProjection(const Matrix4f& m) { projection = m; };
+    void setMatrices(const Matrix4f& m, const Matrix4f& v, const Matrix4f& p) {
+        model = m;
+        view = v;
+        projection = p;
+    };
+
     // ==================== 视口设置 ====================
-    
-    void setViewport(int width, int height);
-    void setViewport(int x, int y, int width, int height);
-    
+
+    void setViewport(int width, int height) {
+        viewport = Viewport(width, height);
+    };
+    void setViewport(int x, int y, int width, int height) {
+        viewport = Viewport(x, y, width, height);
+    };
+
     // ==================== 颜色设置 ====================
-    
-    void setClearColor(const Color& color);
-    
+
+    void setClearColor(const Color& color) { clear_color = color; };
+
     // ==================== 光照设置 ====================
-    
-    void setLightPosition(const Vector3f& pos);
-    void setLightColor(const Color& color);
-    void setAmbientColor(const Color& color);
-    void setShininess(float s);
-    
+
+    void setLightPosition(const Vector3f& pos) { light_position = pos; };
+    void setLightColor(const Color& color) { light_color = color; };
+    void setAmbientColor(const Color& color) { ambient_color = color; };
+    void setShininess(float s) { shininess = s; };
+
     // ==================== 状态开关 ====================
-    
-    void enableDepthTest();
-    void disableDepthTest();
-    void enableDepthWrite();
-    void disableDepthWrite();
-    void enableBlending();
-    void disableBlending();
-    void enableCullFace();
-    void disableCullFace();
-    
+
+    void enableDepthTest() { depth_test_enabled = true; };
+    void disableDepthTest() { depth_test_enabled = false; };
+    void enableDepthWrite() { depth_write_enabled = true; };
+    void disableDepthWrite() { depth_write_enabled = false; };
+    void enableBlending() { blending_enabled = true; };
+    void disableBlending() { blending_enabled = false; };
+    void enableCullFace() { cull_face_enabled = true; };
+    void disableCullFace() { cull_face_enabled = false; };
+
     // ==================== 内部计算 ====================
-    
-    void updateMVP();  // 更新 MVP 矩阵
+
+    void updateMVP() { mvp = projection * view * model; };  // 更新 MVP 矩阵
 };
 
 }  // namespace rasterizer

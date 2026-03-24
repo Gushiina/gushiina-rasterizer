@@ -8,6 +8,7 @@ class Color {
    public:
     Vector3f value;
 
+    Color() : value{0, 0, 0} {}
     Color(Vector3f val) : value(val) {}
 
     // 近似计算灰度值 算数平均算法  算法
