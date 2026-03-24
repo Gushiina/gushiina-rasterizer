@@ -109,7 +109,7 @@ class Vector {
      */
     template <int M = N>
     typename std::enable_if<M >= 3, Vector<T, 3>>::type toVector3() const {
-        return Vector<T, 3>({data(0, 0), data(1, 0), data(2, 0)});
+        return Vector<T, 3>({data[0], data[1], data[2]});
     }
 
     // ==================== 元素访问 ====================

@@ -64,13 +64,14 @@ class RenderContext {
 
     // ==================== 矩阵设置接口 ====================
 
-    void setModel(const Matrix4f& m) { model = m; };
-    void setView(const Matrix4f& m) { view = m; };
-    void setProjection(const Matrix4f& m) { projection = m; };
+    void setModel(const Matrix4f& m) { model = m; updateMVP(); };
+    void setView(const Matrix4f& m) { view = m; updateMVP(); };
+    void setProjection(const Matrix4f& m) { projection = m; updateMVP(); };
     void setMatrices(const Matrix4f& m, const Matrix4f& v, const Matrix4f& p) {
         model = m;
         view = v;
         projection = p;
+        updateMVP();
     };
 
     // ==================== 视口设置 ====================
