@@ -35,43 +35,42 @@ class VertexShader {
      * @param color 顶点颜色
      * @param context 渲染上下文（含 MVP 矩阵）
      * @return VertexOutput 变换后的顶点输出
-     *
-     * @note TODO: 实现 MVP 变换
-     * @note TODO: 实现法线变换（Normal Matrix）
-     * @note TODO: 计算深度值
      */
     static VertexOutput process(
         const Vector3f& position, const Vector3f& normal,
         const Vector2f& texcoord, const Color& color, const RenderContext& context) {
-        Matrix4f mvp = context.mvp;
+        Vector4f clip_pos = context.mvp * position.homogeneous();
+        float depth = clip_pos.z() / clip_pos.w();
+        Vector3f world_pos = (context.model * position.homogeneous()).dehomogeneous();
+        Matrix4f normal_matrix = context.model.inverse().transpose();
+        Vector3f world_normal = (normal_matrix * normal.homogeneous()).dehomogeneous();
 
-        VertexOutput out;
-        out.clip_position = mvp * position.homogeneous();                               // 裁剪空间坐标
-        out.depth = out.clip_position.z() / out.clip_position.w();                      // 深度记录
-        out.world_position = (context.model * position.homogeneous()).dehomogeneous();  // 世界空间坐标
-        Matrix4f normal_matrix = context.model.inverse().transpose();                   // 法线变换的矩阵是模型矩阵的逆转置矩阵
-        out.normal = (normal_matrix * normal.homogeneous()).dehomogeneous();            // 法线
-        out.texcoord = texcoord;                                                        // 纹理
-        out.color = color;                                                              // 颜色
-        return out;
+        return VertexOutput{
+            clip_pos,
+            world_pos,
+            world_normal,
+            texcoord,
+            color,
+            depth
+        };
     };
 
     /**
      * @brief 便捷重载：仅处理位置
      */
     static VertexOutput process(const Vector3f& position, const RenderContext& context) {
-        Matrix4f mvp = context.mvp;
-        VertexOutput out;
-        out.clip_position = mvp * position.homogeneous();
-        out.depth = out.clip_position.z() / out.clip_position.w();
+        Vector4f clip_pos = context.mvp * position.homogeneous();
+        float depth = clip_pos.z() / clip_pos.w();
+        Vector3f world_pos = (context.model * position.homogeneous()).dehomogeneous();
 
-        // 其他用默认值
-        out.normal = Vector3f{0, 0, 1};
-        out.world_position = (context.model * position.homogeneous()).dehomogeneous();
-        out.texcoord = Vector2f{0, 0};
-        out.color = Color::get_white();
-
-        return out;
+        return VertexOutput{
+            clip_pos,
+            world_pos,
+            Vector3f{0, 0, 1},
+            Vector2f{0, 0},
+            Color::get_white(),
+            depth
+        };
     };
 
     /**
@@ -79,18 +78,20 @@ class VertexShader {
      */
     static VertexOutput process(const Vector3f& position,
                                 const Vector3f& normal, const RenderContext& context) {
-        Matrix4f mvp = context.mvp;
-        VertexOutput out;
-        out.clip_position = mvp * position.homogeneous();
-        out.depth = out.clip_position.z() / out.clip_position.w();
-        Matrix4f normal_matrix = context.model.inverse().transpose();  // 法线变换的矩阵是模型矩阵的逆转置矩阵
-        out.normal = (normal_matrix * normal.homogeneous()).dehomogeneous();
+        Vector4f clip_pos = context.mvp * position.homogeneous();
+        float depth = clip_pos.z() / clip_pos.w();
+        Vector3f world_pos = (context.model * position.homogeneous()).dehomogeneous();
+        Matrix4f normal_matrix = context.model.inverse().transpose();
+        Vector3f world_normal = (normal_matrix * normal.homogeneous()).dehomogeneous();
 
-        // 默认值
-        out.world_position = (context.model * position.homogeneous()).dehomogeneous();
-        out.texcoord = Vector2f{0, 0};
-        out.color = Color::get_white();
-        return out;
+        return VertexOutput{
+            clip_pos,
+            world_pos,
+            world_normal,
+            Vector2f{0, 0},
+            Color::get_white(),
+            depth
+        };
     };
 };
 

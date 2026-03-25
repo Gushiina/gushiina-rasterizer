@@ -31,7 +31,8 @@ class RenderContext {
     Matrix4f model;       // 模型矩阵
     Matrix4f view;        // 视图矩阵
     Matrix4f projection;  // 投影矩阵
-    Matrix4f mvp;         // MVP矩阵（自动计算：projection * view * model）
+    Matrix4f mvp;         // MVP矩阵  到裁剪空间（自动计算：projection * view * model）
+    Matrix4f ortho;       // 正交矩阵 到NDC空间
 
     // ==================== 视口 ====================
 

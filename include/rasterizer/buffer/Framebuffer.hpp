@@ -25,7 +25,7 @@ class Framebuffer {
     std::vector<float> depth_buf_;
 
     int getIndex(int x, int y) const {
-        return y * width_ + x;
+        return (height_ - 1 - y) * width_ + x;
     }
 
    public:

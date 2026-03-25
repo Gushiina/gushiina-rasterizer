@@ -101,17 +101,6 @@ class Vector {
      */
     operator Matrix<T, N, 1>() const { return data; }
 
-    /**
-     * @brief 转换为Vector3f
-     * @details 取前三个分量，仅在N >= 3时有效
-     * 
-     * @return Vector3f 前三个分量组成的3D向量
-     */
-    template <int M = N>
-    typename std::enable_if<M >= 3, Vector<T, 3>>::type toVector3() const {
-        return Vector<T, 3>({data[0], data[1], data[2]});
-    }
-
     // ==================== 元素访问 ====================
 
     /**

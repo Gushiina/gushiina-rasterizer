@@ -17,6 +17,12 @@ class Transform {
             0, 0, 1, 0,
             0, 0, 0, 1;
         return m;
+        /*
+        | 1  0  0  0 |
+        | 0  1  0  0 |
+        | 0  0  1  0 |
+        | 0  0  0  1 |
+        */
     }
 
     static Matrix4f translation(float tx, float ty, float tz) {
@@ -26,6 +32,12 @@ class Transform {
             0, 0, 1, tz,
             0, 0, 0, 1;
         return m;
+        /*
+        | 1  0  0  tx |
+        | 0  1  0  ty |
+        | 0  0  1  tz |
+        | 0  0  0  1  |
+        */
     }
 
     static Matrix4f scale(float sx, float sy, float sz) {
@@ -35,6 +47,12 @@ class Transform {
             0, 0, sz, 0,
             0, 0, 0, 1;
         return m;
+        /*
+        | sx  0  0  0 |
+        | 0  sy  0  0 |
+        | 0   0  sz 0 |
+        | 0   0   0  1 |
+        */
     }
 
     static Matrix4f scale(float s) {
@@ -62,6 +80,12 @@ class Transform {
             0, s, c, 0,
             0, 0, 0, 1;
         return m;
+        /*
+        | 1   0    0   0 |
+        | 0  cos -sin  0 |
+        | 0  sin  cos  0 |
+        | 0   0    0   1 |
+        */
     }
 
     static Matrix4f rotation_y(float angle) {
@@ -73,6 +97,12 @@ class Transform {
             -s, 0, c, 0,
             0, 0, 0, 1;
         return m;
+        /*
+        |  cos  0  sin  0 |
+        |   0   1   0   0 |
+        | -sin  0  cos  0 |
+        |   0   0   0   1 |
+        */
     }
 
     static Matrix4f rotation_z(float angle) {
@@ -84,6 +114,12 @@ class Transform {
             0, 0, 1, 0,
             0, 0, 0, 1;
         return m;
+        /*
+        |  cos  -sin  0  0 |
+        |  sin   cos  0  0 |
+        |   0    0   1  0 |
+        |   0    0   0  1 |
+        */
     }
 
     // View
@@ -108,6 +144,12 @@ class Transform {
         m(2, 3) = g.dot(e);
         // 转换为相机视图
         return m;
+        /*
+        |  rx  ry  rz  -r·e |
+        |  tx  ty  tz  -t·e |
+        | -gx -gy -gz   g·e |
+        |  0   0   0    1  |
+        */
     }
 
     // Projection
@@ -121,6 +163,12 @@ class Transform {
             0, 0, -1.0f, 0;
 
         return m;
+        /*
+        | 1/(a·tan)     0              0                0 |
+        |     0      1/tan(f/2)          0                0 |
+        |     0           0    (f+n)/(n-f)  2fn/(n-f)      0 |
+        |     0           0             -1                0 |
+        */
     }
 };
 

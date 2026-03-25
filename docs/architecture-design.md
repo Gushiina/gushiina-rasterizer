@@ -405,7 +405,7 @@ public:
 
 - [x] 1. 实现 RenderContext.hpp ✅
 - [x] 2. 实现 Framebuffer.hpp ✅
-- [ ] 3. 实现 VertexShader.hpp（完成 TODO）
+- [x] 3. 实现 VertexShader.hpp（完成 TODO）
 - [ ] 4. 实现 PrimitiveAssembly.hpp（完成 TODO）
 - [ ] 5. 实现 Rasterizer.hpp（完成 TODO）
 - [ ] 6. 实现 FragmentShader.hpp（完成 TODO）
