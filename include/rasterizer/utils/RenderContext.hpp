@@ -33,7 +33,7 @@ class RenderContext {
     Matrix4f projection;  // 投影矩阵
     Matrix4f mvp;         // MVP矩阵  到裁剪空间（自动计算：projection * view * model）
     Matrix4f ortho;       // 正交矩阵 到NDC空间
-
+    Matrix4f model_normoal_matrix;
     // ==================== 视口 ====================
 
     Viewport viewport;  // 视口参数
@@ -65,11 +65,22 @@ class RenderContext {
 
     // ==================== 矩阵设置接口 ====================
 
-    void setModel(const Matrix4f& m) { model = m; updateMVP(); };
-    void setView(const Matrix4f& m) { view = m; updateMVP(); };
-    void setProjection(const Matrix4f& m) { projection = m; updateMVP(); };
+    void setModel(const Matrix4f& m) {
+        model = m;
+        model_normoal_matrix = model.inverse().transpose();
+        updateMVP();
+    };
+    void setView(const Matrix4f& m) {
+        view = m;
+        updateMVP();
+    };
+    void setProjection(const Matrix4f& m) {
+        projection = m;
+        updateMVP();
+    };
     void setMatrices(const Matrix4f& m, const Matrix4f& v, const Matrix4f& p) {
         model = m;
+        model_normoal_matrix = model.inverse().transpose();
         view = v;
         projection = p;
         updateMVP();
@@ -108,7 +119,9 @@ class RenderContext {
 
     // ==================== 内部计算 ====================
 
-    void updateMVP() { mvp = projection * view * model; };  // 更新 MVP 矩阵
+    void updateMVP() {
+        mvp = projection * view * model;
+    };  // 更新 MVP 矩阵
 };
 
 }  // namespace rasterizer

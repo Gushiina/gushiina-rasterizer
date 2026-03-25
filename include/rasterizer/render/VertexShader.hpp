@@ -42,8 +42,8 @@ class VertexShader {
         Vector4f clip_pos = context.mvp * position.homogeneous();
         float depth = clip_pos.z() / clip_pos.w();
         Vector3f world_pos = (context.model * position.homogeneous()).dehomogeneous();
-        Matrix4f normal_matrix = context.model.inverse().transpose();
-        Vector3f world_normal = (normal_matrix * normal.homogeneous()).dehomogeneous();
+        Matrix4f normal_matrix = context.model_normoal_matrix;
+        Vector3f world_normal = (normal_matrix * normal.homogeneous()).dehomogeneous().normalize();
 
         return VertexOutput{
             clip_pos,
@@ -81,8 +81,8 @@ class VertexShader {
         Vector4f clip_pos = context.mvp * position.homogeneous();
         float depth = clip_pos.z() / clip_pos.w();
         Vector3f world_pos = (context.model * position.homogeneous()).dehomogeneous();
-        Matrix4f normal_matrix = context.model.inverse().transpose();
-        Vector3f world_normal = (normal_matrix * normal.homogeneous()).dehomogeneous();
+        Matrix4f normal_matrix = context.model_normoal_matrix;
+        Vector3f world_normal = (normal_matrix * normal.homogeneous()).dehomogeneous().normalize();
 
         return VertexOutput{
             clip_pos,
