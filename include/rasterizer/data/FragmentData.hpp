@@ -30,8 +30,6 @@ struct FragmentData {
     Color color;         // 插值后的颜色（来自顶点）
     float depth;        // 深度值（用于深度测试）
     float alpha;        // 透明度（用于混合）
-    
-    FragmentData();
 };
 
 }  // namespace rasterizer

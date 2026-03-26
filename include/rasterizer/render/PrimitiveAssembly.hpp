@@ -71,6 +71,7 @@ class PrimitiveAssembly {
         return !aabb_outside;
     }
 
+    // TODO: 背面剔除很明显也是一个很容易出问题的地方
     /**
      * @brief 背面剔除
      * @param v0, v1, v2 屏幕空间顶点
@@ -93,7 +94,7 @@ class PrimitiveAssembly {
                      (v2.position.x() - v0.position.x()) * (v1.position.y() - v0.position.y());
         return area < 0;
     }
-
+    
     /**
      * @brief 三角形装配 - 视口变换
      * @param v0, v1, v2 裁剪空间顶点

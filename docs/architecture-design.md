@@ -299,9 +299,9 @@ public:
 ```
 
 **TODO 列表**:
-- [ ] MVP 变换
-- [ ] 法线变换（Normal Matrix）
-- [ ] 深度值计算
+- [x] MVP 变换
+- [x] 法线变换（Normal Matrix）
+- [x] 深度值计算
 
 ---
 
@@ -320,10 +320,10 @@ public:
 ```
 
 **TODO 列表**:
-- [ ] 透视除法（裁剪坐标 → NDC 坐标）
-- [ ] 视锥体裁剪
-- [ ] 背面剔除
-- [ ] 视口变换（NDC → 屏幕坐标）
+- [x] 透视除法（裁剪坐标 → NDC 坐标）
+- [x] 视锥体裁剪
+- [x] 背面剔除
+- [x] 视口变换（NDC → 屏幕坐标）
 
 ---
 
@@ -406,7 +406,7 @@ public:
 - [x] 1. 实现 RenderContext.hpp ✅
 - [x] 2. 实现 Framebuffer.hpp ✅
 - [x] 3. 实现 VertexShader.hpp（完成 TODO）
-- [ ] 4. 实现 PrimitiveAssembly.hpp（完成 TODO）
+- [x] 4. 实现 PrimitiveAssembly.hpp（完成 TODO）
 - [ ] 5. 实现 Rasterizer.hpp（完成 TODO）
 - [ ] 6. 实现 FragmentShader.hpp（完成 TODO）
 - [ ] 7. 实现 Pipeline.hpp

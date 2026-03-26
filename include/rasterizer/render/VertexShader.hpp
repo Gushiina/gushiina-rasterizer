@@ -12,7 +12,7 @@
 #pragma once
 
 #include "rasterizer/core/Color.hpp"
-#include "rasterizer/core/Mesh.hpp"
+
 #include "rasterizer/data/VertexOutput.hpp"
 #include "rasterizer/math/Matrix.hpp"
 #include "rasterizer/math/Vector.hpp"

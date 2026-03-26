@@ -65,7 +65,19 @@ public:
      * @brief Phong 着色
      * @note TODO: 实现 Phong 光照模型
      */
-    static Color shadePhong(const FragmentData& fragment, const RenderContext& context);
+    static Color shadePhong(const FragmentData& fragment, const RenderContext& context){
+        // 初始化环境光 漫反射 镜面反射参数
+        auto ka = context.ambient_color.value;
+        auto kd = context.diffuse_color.value;
+        auto ks = context.specular_color.value;
+        // 初始化光位置 光色 高光系数
+        auto light_position = context.light_position;
+        auto light_color = context.light_color.value;
+        
+
+
+        return Color{};
+    }
 };
 
 }  // namespace rasterizer
