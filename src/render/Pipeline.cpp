@@ -1,4 +1,8 @@
 #include "rasterizer/render/Pipeline.hpp"
+#include "rasterizer/render/VertexShader.hpp"
+#include "rasterizer/render/PrimitiveAssembly.hpp"
+#include "rasterizer/render/Rasterizer.hpp"
+#include "rasterizer/render/FragmentShader.hpp"
 
 namespace rasterizer {
 

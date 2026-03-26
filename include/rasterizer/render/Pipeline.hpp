@@ -13,10 +13,6 @@
 
 #include "rasterizer/utils/RenderContext.hpp"
 #include "rasterizer/buffer/Framebuffer.hpp"
-#include "rasterizer/render/VertexShader.hpp"
-#include "rasterizer/render/PrimitiveAssembly.hpp"
-#include "rasterizer/render/Rasterizer.hpp"
-#include "rasterizer/render/FragmentShader.hpp"
 #include "rasterizer/core/Mesh.hpp"
 
 namespace rasterizer {
