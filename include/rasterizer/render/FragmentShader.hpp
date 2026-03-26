@@ -91,7 +91,7 @@ class FragmentShader {
 
         Vector3f vert_normal = fragment.normal.normalize();
         Vector3f direction_light = (light_position - fragment.position).normalize();
-        const Vector3f& direction_view = context.camera_position - fragment.position;
+        Vector3f direction_view = (context.camera_position - fragment.position).normalize();
 
         Vector3f half_vector = (direction_light + direction_view).normalize();
 
