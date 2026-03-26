@@ -97,8 +97,8 @@ class Rasterizer {
                 float b0 = w0 * invSum;
                 float b1 = w1 * invSum;
                 float b2 = w2 * invSum;
-                auto lerp = [&b0, &b1, &b2](const auto& v0_atrr, const auto& v1_atrr, const auto& v2_atrr) {
-                    return b0 * v0_atrr + b1 * v1_atrr + b2 * v2_atrr;
+                auto lerp = [&b0, &b1, &b2](const auto& v0_attr, const auto& v1_attr, const auto& v2_attr) {
+                    return b0 * v0_attr + b1 * v1_attr + b2 * v2_attr;
                 };
 
                 auto depth = b0 * v0.position.z() + b1 * v1.position.z() + b2 * v2.position.z();
@@ -127,8 +127,8 @@ class Rasterizer {
 
         for (int i = 0; i < 3; i++) {
             Vector2f edge_q = {
-                v[i + 1 % 3]->position.x(),
-                v[i + 1 % 3]->position.y()};
+                v[(i + 1) % 3]->position.x(),
+                v[(i + 1) % 3]->position.y()};
             Vector2f edge_p = {
                 v[i % 3]->position.x(),
                 v[i % 3]->position.y()};

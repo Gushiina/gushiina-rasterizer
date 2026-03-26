@@ -67,13 +67,13 @@ public:
      */
     static Color shadePhong(const FragmentData& fragment, const RenderContext& context){
         // 初始化环境光 漫反射 镜面反射参数
-        auto ka = context.ambient_color.value;
-        auto kd = context.diffuse_color.value;
-        auto ks = context.specular_color.value;
+        const auto& ka = context.ambient_color.value;
+        const auto& kd = context.diffuse_color.value;
+        const auto& ks = context.specular_color.value;
         // 初始化光位置 光色 高光系数
-        auto light_position = context.light_position;
-        auto light_color = context.light_color.value;
-        
+        const auto& light_position = context.light_position;
+        const auto& light_color = context.light_color.value;
+        const auto& shininess = context.shininess;
 
 
         return Color{};
