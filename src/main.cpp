@@ -50,7 +50,7 @@ int main() {
         // Mesh 类用于存储 3D 模型数据（顶点、面、法线等）
         // load_obj() 从 OBJ 文件加载模型
         Mesh mesh;
-        mesh.load_obj("cube.obj");
+        mesh.load_obj("models/rock/rock.obj");
 
         // ==================== 初始化渲染组件 ====================
         // Framebuffer：帧缓冲，存储渲染结果（颜色缓冲 + 深度缓冲）
