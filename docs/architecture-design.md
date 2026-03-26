@@ -344,11 +344,11 @@ public:
 ```
 
 **TODO 列表**:
-- [ ] 计算三角形包围盒
-- [ ] 遍历包围盒内像素
-- [ ] 计算重心坐标
-- [ ] 判断像素是否在三角形内
-- [ ] 插值顶点属性
+- [x] 计算三角形包围盒
+- [x] 遍历包围盒内像素
+- [x] 计算重心坐标
+- [x] 判断像素是否在三角形内
+- [x] 插值顶点属性
 
 ---
 
@@ -370,7 +370,7 @@ public:
 **TODO 列表**:
 - [ ] Flat 着色：直接使用顶点颜色
 - [ ] Gouraud 着色：使用顶点光照结果
-- [ ] Phong 着色：逐像素光照计算
+- [x] Phong 着色：逐像素光照计算
 
 ---
 
@@ -407,6 +407,6 @@ public:
 - [x] 2. 实现 Framebuffer.hpp ✅
 - [x] 3. 实现 VertexShader.hpp（完成 TODO）
 - [x] 4. 实现 PrimitiveAssembly.hpp（完成 TODO）
-- [ ] 5. 实现 Rasterizer.hpp（完成 TODO）
+- [x] 5. 实现 Rasterizer.hpp（完成 TODO）
 - [ ] 6. 实现 FragmentShader.hpp（完成 TODO）
 - [ ] 7. 实现 Pipeline.hpp

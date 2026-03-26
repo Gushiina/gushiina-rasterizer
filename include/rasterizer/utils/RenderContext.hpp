@@ -49,6 +49,10 @@ class RenderContext {
     bool blending_enabled = false;    // 混合开关
     bool cull_face_enabled = false;   // 面剔除开关
 
+    // ==================== 相机状态 ====================
+
+    Vector3f camera_position{0, 0, 5};  // 相机位置（世界空间）
+
     // ==================== 光照参数 ====================
 
     Color ambient_color{Vector3f{50, 50, 50}};      // 环境光颜色
@@ -73,6 +77,9 @@ class RenderContext {
     void setView(const Matrix4f& m) {
         view = m;
         updateMVP();
+    };
+    void setCameraPosition(const Vector3f& pos) {
+        camera_position = pos;
     };
     void setProjection(const Matrix4f& m) {
         projection = m;
