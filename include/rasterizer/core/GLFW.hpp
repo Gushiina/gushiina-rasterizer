@@ -13,6 +13,7 @@
 #pragma once
 
 #include <GLFW/glfw3.h>
+
 #include <stdexcept>
 #include <string>
 
@@ -24,7 +25,7 @@ namespace rasterizer {
  * @details 当 GLFW 操作失败时抛出此异常
  */
 class GLFWException : public std::runtime_error {
-public:
+   public:
     explicit GLFWException(const std::string& msg) : std::runtime_error(msg) {}
 };
 
@@ -47,18 +48,18 @@ public:
  * @endcode
  */
 class Window {
-public:
+   public:
     /**
      * @struct Config
      * @brief 窗口配置结构
      * @details 用于批量配置窗口参数
      */
     struct Config {
-        int width = 800;          // 窗口宽度
-        int height = 600;         // 窗口高度
+        int width = 800;                   // 窗口宽度
+        int height = 600;                  // 窗口高度
         const char* title = "Rasterizer";  // 窗口标题
-        GLFWmonitor* monitor = nullptr;      // 全屏显示器（nullptr 表示窗口模式）
-        GLFWwindow* share = nullptr;         // 共享资源窗口（nullptr 表示不共享）
+        GLFWmonitor* monitor = nullptr;    // 全屏显示器（nullptr 表示窗口模式）
+        GLFWwindow* share = nullptr;       // 共享资源窗口（nullptr 表示不共享）
     };
 
     /**
@@ -183,7 +184,14 @@ public:
      */
     int getKey(int key) const { return glfwGetKey(window_, key); }
 
-private:
+    /**
+     * @brief 获取鼠标滚轮 Y 轴偏移量
+     * @return double 滚轮偏移量（正数向上滚，负数向下滚）
+     * @note 调用后值会重置为 0
+     */
+    double getScrollY() { return 0.0; }
+
+   private:
     GLFWwindow* window_ = nullptr;  // 底层 GLFW 窗口指针
 };
 

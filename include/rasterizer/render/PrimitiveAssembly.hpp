@@ -71,7 +71,6 @@ class PrimitiveAssembly {
         return !aabb_outside;
     }
 
-    // TODO: 背面剔除很明显也是一个很容易出问题的地方
     /**
      * @brief 背面剔除
      * @param v0, v1, v2 屏幕空间顶点
@@ -83,8 +82,24 @@ class PrimitiveAssembly {
      * @note 由于视口变换有 y 轴翻转，原来的逆时针在屏幕空间变成顺时针
      * @note 屏幕空间：x向右，y向上，摄像机看向-Z
      * @note 逆时针 → 叉乘结果朝向摄像机(-Z) → 负数 → 正面 → 保留
-     * @note 顺时针 → 叉乘结果背离摄像机(+Z) → 正数 → 背面 → 剔除
-     * @note 所以 area < 0 是正面（保留），area > 0 是背面（剔除）
+     * @brief 背面剔除
+     * @param v0, v1, v2 屏幕空间顶点
+     * @return true 正面，保留
+     * @return false 背面，剔除
+     *
+     * @note 算法：屏幕空间有向面积法
+     * @note 屏幕坐标系：原点左上角，X向右，Y向下，摄像机看向-Z
+     *
+     * @note 原理：
+     *       使用 2D 叉积（只保留 Z 分量）计算三角形有向面积
+     *       area = (v1.x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (v1.y - v0.y)
+     *
+     *       在 Y-向下 的屏幕坐标系中：
+     *       - 逆时针绕序（CCW，从相机视角看）→ 负面积
+     *       - 顺时针绕序（CW，从相机视角看）→ 正面积
+     *
+     *       相机看向 -Z，逆时针绕序的三角形正面朝向我们
+     *       所以：area < 0 是正面（保留），area > 0 是背面（剔除）
      */
     static bool backfaceCull(
         const ScreenVertex& v0,
@@ -94,7 +109,7 @@ class PrimitiveAssembly {
                      (v2.position.x() - v0.position.x()) * (v1.position.y() - v0.position.y());
         return area < 0;
     }
-    
+
     /**
      * @brief 三角形装配 - 视口变换
      * @param v0, v1, v2 裁剪空间顶点
@@ -119,29 +134,27 @@ class PrimitiveAssembly {
         std::vector<ScreenVertex> outs;
         outs.reserve(3);
 
-        // 透视除法 + 视口变换 lambda
-        // 捕获 outs 和 context 的引用，避免拷贝
         auto transform = [&outs, &context](const VertexOutput& vert) {
             Vector4f ndc = (1 / vert.clip_position.w()) * vert.clip_position;
+            float screen_depth = (ndc.z() + 1.0f) * 0.5f;
             Vector3f screen_pos{
                 ((ndc.x() + 1.0f) * context.viewport.width / 2.0f) + static_cast<float>(context.viewport.x),
-                // TODO: 如果图像翻转了可能会出现 问题地方
                 ((1.0f - ndc.y()) * context.viewport.height / 2.0f) + static_cast<float>(context.viewport.y),
-                vert.depth};
+                screen_depth};
 
             outs.push_back(ScreenVertex{
                 screen_pos,
                 vert.world_position,
                 vert.normal,
                 vert.texcoord,
-                vert.color});
+                vert.color,
+                vert.clip_position.w()});
         };
         transform(v0);
         transform(v1);
         transform(v2);
         return outs;
     }
-    
 };
 
 }  // namespace rasterizer

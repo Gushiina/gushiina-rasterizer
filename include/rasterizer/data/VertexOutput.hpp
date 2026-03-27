@@ -10,8 +10,8 @@
 
 #pragma once
 
-#include "rasterizer/math/Vector.hpp"
 #include "rasterizer/core/Color.hpp"
+#include "rasterizer/math/Vector.hpp"
 
 namespace rasterizer {
 
@@ -27,7 +27,6 @@ struct VertexOutput {
     Vector2f texcoord;        // 纹理坐标（用于纹理采样）
     Color color;              // 顶点颜色
     float depth = 0.0f;       // 深度值（NDC空间，用于深度测试）
-
 };
 
 /**
@@ -41,6 +40,7 @@ struct ScreenVertex {
     Vector3f normal;          // 法线（用于光照）
     Vector2f texcoord;        // 纹理坐标
     Color color;              // 颜色
+    float clip_w;             // 裁剪空间 w 值（用于透视校正插值）
 };
 
 }  // namespace rasterizer

@@ -63,7 +63,7 @@ class RenderContext {
 
     // ==================== 光照参数 ====================
 
-    Color ambient_color{Vector3f{50, 50, 50}};      // 环境光颜色
+    Color ambient_color{Vector3f{200, 200, 200}};      // 环境光颜色
 
     Color diffuse_color{Vector3f{200, 200, 200}};   // 漫反射颜色
 

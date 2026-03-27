@@ -10,22 +10,23 @@
  */
 
 #include <GLFW/glfw3.h>
-#include <iostream>
-#include <fstream>
 
-#include "rasterizer/math/Matrix.hpp"
-#include "rasterizer/math/Vector.hpp"
-#include "rasterizer/math/Transform.hpp"
-#include "rasterizer/core/Mesh.hpp"
-#include "rasterizer/core/GLFW.hpp"
+#include <fstream>
+#include <iostream>
+
 #include "rasterizer/buffer/Framebuffer.hpp"
-#include "rasterizer/render/Pipeline.hpp"
+#include "rasterizer/core/GLFW.hpp"
+#include "rasterizer/core/Mesh.hpp"
+#include "rasterizer/math/Matrix.hpp"
+#include "rasterizer/math/Transform.hpp"
+#include "rasterizer/math/Vector.hpp"
 #include "rasterizer/render/FragmentShader.hpp"
+#include "rasterizer/render/Pipeline.hpp"
 
 using namespace rasterizer;
 
 const int WINDOW_WIDTH = 400;   // 窗口宽度
-const int WINDOW_HEIGHT = 300; // 窗口高度
+const int WINDOW_HEIGHT = 300;  // 窗口高度
 
 int main() {
     // ==================== GLFW 初始化 ====================
@@ -42,7 +43,7 @@ int main() {
         // Window 类是项目封装的 GLFW 窗口包装器
         // 参数：宽度、高度、窗口标题
         Window window(WINDOW_WIDTH, WINDOW_HEIGHT, "Software Rasterizer");
-        
+
         // makeContextCurrent() 让这个窗口成为当前上下文
         // 之后的 OpenGL 调用都会作用在这个窗口上
         window.makeContextCurrent();
@@ -51,16 +52,16 @@ int main() {
         // Mesh 类用于存储 3D 模型数据（顶点、面、法线等）
         // load_obj() 从 OBJ 文件加载模型
         Mesh mesh;
-        mesh.load_obj("models/cube/cube_triangle.obj");
+        mesh.load_obj("models/rock/rock.obj");
 
         // ==================== 初始化渲染组件 ====================
         // Framebuffer：帧缓冲，存储渲染结果（颜色缓冲 + 深度缓冲）
         Framebuffer framebuffer(WINDOW_WIDTH, WINDOW_HEIGHT);
-        
+
         // RenderContext：渲染上下文，存储所有渲染状态
         // 包括：变换矩阵、光照参数、视口、渲染开关等
         RenderContext context;
-        
+
         // Pipeline：渲染管线，协调整个渲染流程
         Pipeline pipeline;
 
@@ -69,43 +70,48 @@ int main() {
         // 参数：左下角 x, 左下角 y, 宽度, 高度
         context.setViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-        // 设置着色模式：WireframeDebug（调试用）
-        FragmentShader::setShadeMode(ShadeMode::WireframeDebug);
+        // 设置着色模式：Phong
+        FragmentShader::setShadeMode(ShadeMode::Phong);
+
+        // 启用背面剔除
+        context.enableCullFace();
 
         // ==================== 设置变换矩阵 ====================
-        // Model 矩阵：模型自身的变换（旋转、缩放、平移）
-        Matrix4f model = Transform::rotation_y(3.14159f / 4);
-        
+        // Model 矩阵：模型自身的变换（旋转、缩放，平移）
+        Matrix4f model = Transform::identity();
+
+        // 环绕相机参数（球坐标系）
+        float cameraRadius = 5.0f;
+        float cameraTheta = 0.0f;           // 水平角度（弧度）
+        float cameraPhi = 0.0f;             // 垂直角度（弧度）
+        float rotationSensitivity = 0.02f;  // 默认灵敏度
+
+        // 相机目标点（环绕的中心）
+        Vector3f target{0, 0, 0};
+
+        // 计算相机位置（球坐标转笛卡尔坐标）
+        auto calculateCameraPosition = [&]() {
+            float x = cameraRadius * std::cos(cameraPhi) * std::sin(cameraTheta);
+            float y = cameraRadius * std::sin(cameraPhi);
+            float z = cameraRadius * std::cos(cameraPhi) * std::cos(cameraTheta);
+            return Vector3f{x, y, z};
+        };
+
+        Vector3f cameraPos = calculateCameraPosition();
+
         // View 矩阵：相机/观察者变换（决定从哪个角度看）
-        // lookAt(相机位置, 观察目标, 上方向)
-        Matrix4f view = Transform::lookAt({0, 0, 5}, {0, 0, 0}, {0, 1, 0});
-        
+        Matrix4f view = Transform::lookAt(cameraPos, target, {0, 1, 0});
+
         // Projection 矩阵：投影变换（透视或正交）
-        // perspective(视野角度, 宽高比, 近裁剪面, 远裁剪面)
         float fov = 3.14159f / 3;
         float aspect = (float)WINDOW_WIDTH / WINDOW_HEIGHT;
-        std::cout << "FOV=" << fov << ", Aspect=" << aspect << "\n";
-        std::cout << "tan(FOV/2)=" << std::tan(fov/2) << "\n";
-        std::cout << "1/tan(FOV/2)=" << 1.0f/std::tan(fov/2) << "\n";
-
         Matrix4f proj = Transform::perspective(fov, aspect, 0.1f, 100.0f);
-        std::cout << "Projection matrix:\n";
-        for (int i = 0; i < 4; i++) {
-            std::cout << "  ";
-            for (int j = 0; j < 4; j++) {
-                std::cout << proj(i,j);
-                if (j < 3) std::cout << ", ";
-            }
-            std::cout << "\n";
-        }
 
         // 将矩阵设置到渲染上下文
         context.setModel(model);
         context.setView(view);
         context.setProjection(proj);
-        
-        // 设置相机位置（用于 Phong 光照计算视线方向）
-        context.setCameraPosition({0, 0, 5});
+        context.setCameraPosition(cameraPos);
 
         // ==================== 注入依赖 ====================
         // Pipeline 需要 RenderContext 和 Framebuffer 来执行渲染
@@ -114,74 +120,70 @@ int main() {
 
         std::cout << "Render loop started. Press ESC to exit.\n";
         std::cout << "Model faces count: " << mesh.faces.size() << "\n";
+        std::cout << "Controls:\n";
+        std::cout << "  WASD - Rotate camera (continuous)\n";
+        std::cout << "  +/- - Adjust rotation sensitivity\n";
+        std::cout << "  Current sensitivity: " << rotationSensitivity << "\n";
 
-        // 调试：统计模型顶点Y坐标范围
-        float minY = 1e10, maxY = -1e10;
-        for (const auto& v : mesh.verts) {
-            if (v.y() < minY) minY = v.y();
-            if (v.y() > maxY) maxY = v.y();
-        }
-        std::cout << "Model vertex Y range: [" << minY << ", " << maxY << "]\n";
-
-        // 调试：计算MVP变换后的NDC坐标
-        Vector4f testVert = Vector4f{1.0f, 1.0f, 1.0f, 1.0f};  // 立方体右上顶点
-        Vector4f modelPos = context.model * testVert;
-        std::cout << "After Model: (" << modelPos.x() << "," << modelPos.y()
-                 << "," << modelPos.z() << "," << modelPos.w() << ")\n";
-        Vector4f viewPos = context.view * modelPos;
-        std::cout << "After View: (" << viewPos.x() << "," << viewPos.y()
-                 << "," << viewPos.z() << "," << viewPos.w() << ")\n";
-        Vector4f clipPos = context.projection * viewPos;
-        std::cout << "After Projection: (" << clipPos.x() << "," << clipPos.y()
-                 << "," << clipPos.z() << "," << clipPos.w() << ")\n";
-        std::cout << "NDC_Y=" << clipPos.y()/clipPos.w() << "\n\n";
-
-        testVert = Vector4f{-1.0f, 1.0f, 1.0f, 1.0f};  // 立方体左上顶点
-        modelPos = context.model * testVert;
-        std::cout << "Test vertex (-1,1,1) -> After Model: (" << modelPos.x() << "," << modelPos.y()
-                 << "," << modelPos.z() << ")\n";
-        viewPos = context.view * modelPos;
-        std::cout << "After View: (" << viewPos.x() << "," << viewPos.y()
-                 << "," << viewPos.z() << "," << viewPos.w() << ")\n";
-        clipPos = context.projection * viewPos;
-        std::cout << "After Projection: clipY=" << clipPos.y() << ", w=" << clipPos.w()
-                 << ", NDC_Y=" << clipPos.y()/clipPos.w() << "\n";
-
-        testVert = Vector4f{1.0f, -1.0f, 1.0f, 1.0f};  // 立方体右下面顶点
-        modelPos = context.model * testVert;
-        std::cout << "Test vertex (1,-1,1) -> After Model: (" << modelPos.x() << "," << modelPos.y()
-                 << "," << modelPos.z() << ")\n";
-        viewPos = context.view * modelPos;
-        std::cout << "After View: (" << viewPos.x() << "," << viewPos.y()
-                 << "," << viewPos.z() << "," << viewPos.w() << ")\n";
-        clipPos = context.projection * viewPos;
-        std::cout << "After Projection: clipY=" << clipPos.y() << ", w=" << clipPos.w()
-                 << ", NDC_Y=" << clipPos.y()/clipPos.w() << "\n";
-
-        testVert = Vector4f{-1.0f, -1.0f, 1.0f, 1.0f};  // 立方体左下面顶点
-        modelPos = context.model * testVert;
-        std::cout << "Test vertex (-1,-1,1) -> After Model: (" << modelPos.x() << "," << modelPos.y()
-                 << "," << modelPos.z() << ")\n";
-        viewPos = context.view * modelPos;
-        std::cout << "After View: (" << viewPos.x() << "," << viewPos.y()
-                 << "," << viewPos.z() << "," << viewPos.w() << ")\n";
-        clipPos = context.projection * viewPos;
-        std::cout << "After Projection: clipY=" << clipPos.y() << ", w=" << clipPos.w()
-                 << ", NDC_Y=" << clipPos.y()/clipPos.w() << "\n";
-
-        // 调试：统计非黑色像素
         bool debugPrinted = false;
+
+        // 按键状态用于灵敏度调节
+        bool plusPressed = false;
+        bool minusPressed = false;
 
         // ==================== 渲染循环 ====================
         // 渲染循环：每帧执行一次，直到用户关闭窗口
         while (!window.shouldClose()) {
+            // ==================== 键盘输入处理（连续旋转）====================
+            // W/S: 上下旋转（改变 phi 角度）
+            // A/D: 左右旋转（改变 theta 角度）
+            if (window.getKey(GLFW_KEY_W) == GLFW_PRESS) {
+                cameraPhi += rotationSensitivity;
+                if (cameraPhi > 3.14159f / 2.0f) cameraPhi = 3.14159f / 2.0f;
+            }
+            if (window.getKey(GLFW_KEY_S) == GLFW_PRESS) {
+                cameraPhi -= rotationSensitivity;
+                if (cameraPhi < -3.14159f / 2.0f) cameraPhi = -3.14159f / 2.0f;
+            }
+            if (window.getKey(GLFW_KEY_A) == GLFW_PRESS) {
+                cameraTheta -= rotationSensitivity;
+            }
+            if (window.getKey(GLFW_KEY_D) == GLFW_PRESS) {
+                cameraTheta += rotationSensitivity;
+            }
+
+            // +/- 调节灵敏度
+            bool currentPlus = window.getKey(GLFW_KEY_EQUAL) == GLFW_PRESS || window.getKey(GLFW_KEY_KP_ADD) == GLFW_PRESS;
+            bool currentMinus = window.getKey(GLFW_KEY_MINUS) == GLFW_PRESS || window.getKey(GLFW_KEY_KP_SUBTRACT) == GLFW_PRESS;
+
+            if (currentPlus && !plusPressed) {
+                rotationSensitivity *= 1.5f;
+                if (rotationSensitivity > 0.2f) rotationSensitivity = 0.2f;
+                std::cout << "Sensitivity: " << rotationSensitivity << "\n";
+            }
+            if (currentMinus && !minusPressed) {
+                rotationSensitivity *= 0.67f;
+                if (rotationSensitivity < 0.001f) rotationSensitivity = 0.001f;
+                std::cout << "Sensitivity: " << rotationSensitivity << "\n";
+            }
+            plusPressed = currentPlus;
+            minusPressed = currentMinus;
+
+            // 更新相机位置
+            cameraPos = calculateCameraPosition();
+
+            // 更新 View 矩阵
+            view = Transform::lookAt(cameraPos, target, {0, 1, 0});
+            context.setView(view);
+            context.setCameraPosition(cameraPos);
+
             // 1. begin()：清空帧缓冲，准备开始新一帧
             pipeline.begin();
-            
+
             // 2. drawMesh()：执行完整的渲染管线
             //    遍历模型每个三角形，经过 VS → PA → Rasterizer → FS → Framebuffer
             pipeline.drawMesh(mesh);
-            
+
             // 3. end()：标记帧结束（当前为空实现）
             pipeline.end();
 
@@ -191,75 +193,24 @@ int main() {
 
             // 归一化颜色数据（从 0-255 转换到 0-1）
             static std::vector<Vector3f> normalizedColorBuf(WINDOW_WIDTH * WINDOW_HEIGHT);
-            for (int i = 0; i < colorBuf.size(); ++i) {
+            for (size_t i = 0; i < colorBuf.size(); ++i) {
                 normalizedColorBuf[i] = Vector3f{
                     colorBuf[i].value.x() / 255.0f,
                     colorBuf[i].value.y() / 255.0f,
-                    colorBuf[i].value.z() / 255.0f
-                };
-            }
-
-            // 调试：统计非黑色像素
-            if (!debugPrinted) {
-                int nonBlackPixels = 0;
-                int minY = WINDOW_HEIGHT, maxY = 0;
-                for (int y = 0; y < WINDOW_HEIGHT; ++y) {
-                    for (int x = 0; x < WINDOW_WIDTH; ++x) {
-                        const auto& c = normalizedColorBuf[y * WINDOW_WIDTH + x];
-                        if (c.x() > 0.01f || c.y() > 0.01f || c.z() > 0.01f) {
-                            nonBlackPixels++;
-                            if (y < minY) minY = y;
-                            if (y > maxY) maxY = y;
-                        }
-                    }
-                }
-                std::cout << "Non-black pixels: " << nonBlackPixels
-                         << ", Y range: [" << minY << ", " << maxY << "]\n";
-                debugPrinted = true;
-
-                // 记录所有像素数据到日志文件
-                std::ofstream logFile("render_log.txt");
-                if (logFile.is_open()) {
-                    logFile << "Width: " << WINDOW_WIDTH << ", Height: " << WINDOW_HEIGHT << "\n";
-                    logFile << "Non-black pixels: " << nonBlackPixels
-                           << ", Y range: [" << minY << ", " << maxY << "]\n\n";
-
-                    // 记录所有像素
-                    for (int y = 0; y < WINDOW_HEIGHT; ++y) {
-                        for (int x = 0; x < WINDOW_WIDTH; ++x) {
-                            const auto& c = normalizedColorBuf[y * WINDOW_WIDTH + x];
-                            logFile << x << "," << y << ":"
-                                   << c.x() << "," << c.y() << "," << c.z() << "\n";
-                        }
-                    }
-                    logFile.close();
-                    std::cout << "All pixel data logged to render_log.txt\n";
-                }
+                    colorBuf[i].value.z() / 255.0f};
             }
 
             // glClear()：清空 OpenGL 的颜色缓冲
-            // GL_COLOR_BUFFER_BIT 表示清空颜色缓冲
             glClear(GL_COLOR_BUFFER_BIT);
 
             // glDrawPixels()：将内存中的像素数据绘制到屏幕上
-            // 参数：宽度、高度、格式、类型、数据指针
-            // 这里把软件渲染的结果通过 OpenGL 显示出来
             glDrawPixels(WINDOW_WIDTH, WINDOW_HEIGHT, GL_RGB, GL_FLOAT, normalizedColorBuf.data());
 
             // ==================== GLFW 事件处理 ====================
-            // swapBuffers()：交换前后缓冲（双缓冲技术）
-            // 防止闪烁，让渲染更流畅
             window.swapBuffers();
-
-            // pollEvents()：处理所有待处理的窗口事件
-            // 如：键盘输入、鼠标移动、窗口大小改变等
-            // 必须定期调用，否则窗口会卡住无响应
             window.pollEvents();
 
-            // 检查用户是否按下了 ESC 键
-            // getKey() 返回按键状态：GLFW_PRESS（按下）或 GLFW_RELEASE（松开）
             if (window.getKey(GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-                // 设置窗口应该关闭，渲染循环会退出
                 glfwSetWindowShouldClose(window.get(), GL_TRUE);
             }
         }
