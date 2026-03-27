@@ -29,11 +29,16 @@ class RenderContext {
     // ==================== 矩阵状态 ====================
 
     Matrix4f model;       // 模型矩阵
+
     Matrix4f view;        // 视图矩阵
     Matrix4f projection;  // 投影矩阵
+
     Matrix4f mvp;         // MVP矩阵  到裁剪空间（自动计算：projection * view * model）
+ 
     Matrix4f ortho;       // 正交矩阵 到NDC空间
+
     Matrix4f model_normoal_matrix;
+
     // ==================== 视口 ====================
 
     Viewport viewport;  // 视口参数
@@ -45,8 +50,11 @@ class RenderContext {
     // ==================== 渲染状态开关 ====================
 
     bool depth_test_enabled = true;   // 深度测试开关
+
     bool depth_write_enabled = true;  // 深度写入开关
+
     bool blending_enabled = false;    // 混合开关
+
     bool cull_face_enabled = false;   // 面剔除开关
 
     // ==================== 相机状态 ====================
@@ -56,11 +64,15 @@ class RenderContext {
     // ==================== 光照参数 ====================
 
     Color ambient_color{Vector3f{50, 50, 50}};      // 环境光颜色
+
     Color diffuse_color{Vector3f{200, 200, 200}};   // 漫反射颜色
+
     Color specular_color{Vector3f{255, 255, 255}};  // 镜面反射颜色
 
     Vector3f light_position{Vector3f{5, 5, 5}};  // 光源位置
+
     Color light_color{Vector3f{255, 255, 255}};  // 光源颜色
+
     float shininess = 32.0f;                     // 高光系数
 
     // ==================== 构造函数 ====================
@@ -71,7 +83,9 @@ class RenderContext {
 
     void setModel(const Matrix4f& m) {
         model = m;
-        model_normoal_matrix = model.inverse().transpose();
+        // 对于旋转矩阵，inverse().transpose()应该等于transpose()
+        // 但inverse()有bug，临时用transpose()代替
+        model_normoal_matrix = model.transpose();
         updateMVP();
     };
     void setView(const Matrix4f& m) {

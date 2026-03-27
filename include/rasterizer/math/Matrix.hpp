@@ -59,7 +59,6 @@ template <typename T, int Rows, int Cols>
 class Matrix {
    protected:
     T data[Rows * Cols];
-    int insert_index_ = 0;  // 用于重载"<<" 可以实现分批输入
 
    public:
     // 让Vector可以访问protected成员
@@ -243,20 +242,6 @@ class Matrix {
         }
         return result;
     }
-
-    Matrix& operator<<(T value) {
-        if (insert_index_ >= kSize) {
-            throw std::runtime_error("Matrix insertion index out of bounds");
-        }
-        data[insert_index_++] = value;
-        return *this;
-    }
-
-    Matrix& operator,(T value) {
-        return (*this) << value;
-    }
-
-    void reset_insert_index() { insert_index_ = 0; }
 
     // ---Method---
 

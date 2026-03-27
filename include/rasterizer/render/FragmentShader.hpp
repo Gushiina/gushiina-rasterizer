@@ -9,7 +9,7 @@
  */
 
 #pragma once
-
+#include <iostream>
 #include <algorithm>
 #include <cmath>
 
@@ -26,7 +26,8 @@ namespace rasterizer {
  */
 enum class ShadeMode {
     Flat,  // 平面着色
-    Phong  // Phong 着色
+    Phong,  // Phong 着色
+    WireframeDebug  // 线框调试模式（正面红色，背面蓝色）
 };
 
 /**
@@ -57,6 +58,8 @@ class FragmentShader {
                 return shadeFlat(fragment, context);
             case ShadeMode::Phong:
                 return shadePhong(fragment, context);
+            case ShadeMode::WireframeDebug:  // 调试模式
+                return shadeWireframeDebug(fragment, context);
             default:
                 return fragment.color;
         }
@@ -66,55 +69,50 @@ class FragmentShader {
      * @brief 平面着色
      * @note TODO: 直接使用插值后的顶点颜色
      */
-    static Color shadeFlat(const FragmentData& fragment, const RenderContext& context) {
+    static Color shadeFlat(const FragmentData& fragment, [[maybe_unused]] const RenderContext& context) {
         return fragment.color;
     }
 
     /**
      * @brief Phong 着色
-     * @note TODO: 实现 Phong 光照模型
+     * @note 环境光 + 漫反射
      */
     static Color shadePhong(const FragmentData& fragment, const RenderContext& context) {
-        const float eps = 1e-6f;
+        // 1. 环境光分量（统一到0-1范围）
+        float ambient_strength = 0.3f;
+        Vector3f kd = fragment.color.value * (1.0f / 255.0f);
+        Vector3f Id = context.light_color.value * (1.0f / 255.0f);
+        Vector3f ambient = kd * ambient_strength;
 
-        Vector3f ka = fragment.color.value * 0.1f;
-        const Vector3f& kd = fragment.color.value;
-        const Vector3f ks = Color::get_white().value;
+        // 2. 漫反射分量
+        Vector3f light_dir = (context.light_position - fragment.position).normalize();
+        Vector3f normal = fragment.normal.normalize();
+        float diff = std::max(0.0f, normal.dot(light_dir));
 
-        const Vector3f& Ia = context.ambient_color.value;
-        const Vector3f& Id = context.diffuse_color.value;
-        const Vector3f& Is = context.specular_color.value;
+        // 漫反射 = kd * Id * diff，使用diagonal()实现Hadamard积
+        Vector3f diffuse = kd.diagonal() * Id * diff;
 
-        const Vector3f& light_position = context.light_position;
-        const Vector3f& light_color = context.light_color.value;
-        const float& shininess = context.shininess;
+        Vector3f result = ambient + diffuse;
 
-        Vector3f vert_normal = fragment.normal.normalize();
-        Vector3f direction_light = (light_position - fragment.position).normalize();
-        Vector3f direction_view = (context.camera_position - fragment.position).normalize();
+        return Color{result * 255.0f};
+    }
 
-        Vector3f half_vector = (direction_light + direction_view).normalize();
+    /**
+     * @brief 线框调试模式
+     * @note 根据法线方向着色，用于调试渲染
+     */
+    static Color shadeWireframeDebug(const FragmentData& fragment, [[maybe_unused]] const RenderContext& context) {
+        Vector3f normal = fragment.normal.normalize();
 
-        float r = (light_position - fragment.position).length();
+        // 根据法线的Y分量判断上下面
+        // Y > 0.5 绿色（顶面）
+        // Y < -0.5 蓝绿色（底面）
+        // 中间根据X和Z分量着色
+        float r = (normal.x() + 1.0f) * 0.5f;  // X分量 -> R
+        float g = (normal.y() + 1.0f) * 0.5f;  // Y分量 -> G
+        float b = (normal.z() + 1.0f) * 0.5f;  // Z分量 -> B
 
-        Vector3f La = ka.diagonal() * Ia;
-
-        Vector3f Ld;
-        Vector3f Ls;
-
-        if (r < eps && r > -eps) {
-            Ld = light_color;
-            Ls = light_color;
-        } else {
-            float diff = std::max(0.0f, vert_normal.dot(direction_light));
-            float spec = std::pow(std::max(0.0f, vert_normal.dot(half_vector)), shininess);
-            float attenuation = 1.0f / (1.0f + r * r);
-
-            Ld = kd.diagonal() * (attenuation * Id) * diff;
-            Ls = ks.diagonal() * (attenuation * Is) * spec;
-        }
-
-        return Color{La + Ld + Ls};
+        return Color{Vector3f{r * 255.0f, g * 255.0f, b * 255.0f}};
     }
 };
 

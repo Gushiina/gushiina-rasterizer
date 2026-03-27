@@ -13,6 +13,7 @@
 
 #include "rasterizer/utils/RenderContext.hpp"
 #include "rasterizer/buffer/Framebuffer.hpp"
+
 #include "rasterizer/core/Mesh.hpp"
 
 namespace rasterizer {
@@ -54,8 +55,9 @@ public:
 private:
     RenderContext* context_ = nullptr;
     Framebuffer* framebuffer_ = nullptr;
-    
-    void processTriangle(const Mesh& mesh, const std::vector<FaceIndex>& face, size_t offset);
+
+    void processTriangle(const Mesh& mesh, const std::vector<FaceIndex>& face, size_t offset,
+                        int* culledCount, int* processedCount);
 };
 
 }  // namespace rasterizer

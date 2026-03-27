@@ -5,32 +5,37 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_FLAGS "/utf-8 /EHsc")
+if(MSVC)
+    add_compile_options(/utf-8 /EHsc)
+else()
+    add_compile_options(-Wall -Wextra)
+endif()
 
 # 头文件目录
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
-# GLFW 路径（可通过环境变量 GLFW_DIR 或 CMake 参数设置）
-if(NOT DEFINED GLFW_DIR)
-    set(GLFW_DIR $ENV{GLFW_DIR})
-endif()
-if(GLFW_DIR)
-    include_directories(${GLFW_DIR}/include)
-else()
-    include_directories(C:/cpp_include/glfw-3.4/include)
-endif()
+# GLFW 路径
+set(GLFW_INCLUDE_PATH "C:/cpp_include/glfw-3.4/include")
+set(GLFW_LIB_PATH "C:/cpp_include/glfw-3.4/build/src/Release")
 
-# 库目录
-link_directories(${PROJECT_SOURCE_DIR}/include/GLFW)
+include_directories(${GLFW_INCLUDE_PATH})
+link_directories(${GLFW_LIB_PATH})
 
-# 源文件（实现已在头文件中，此处仅保留 main.cpp）
-set(SOURCES
-    src/main.cpp
+# 源文件
+file(GLOB_RECURSE SOURCES
+    "src/*.cpp"
 )
 
 add_executable(rasterizer ${SOURCES})
 
-# 链接 GLFW
+# 复制 GLFW DLL 到输出目录
+add_custom_command(TARGET rasterizer POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${GLFW_LIB_PATH}/glfw3.dll"
+    "$<TARGET_FILE_DIR:rasterizer>"
+)
+
+# 链接 GLFW 和系统库
 target_link_libraries(rasterizer glfw3dll)
 target_link_libraries(rasterizer opengl32)
 target_link_libraries(rasterizer gdi32)

@@ -79,11 +79,11 @@ class Rasterizer {
         // - 3.判断像素中心是否在三角形内 -
         for (int y = y_min_int; y < y_max_int; ++y) {
             for (int x = x_min_int; x < x_max_int; ++x) {
-                if (!isInsiderTriangle(x, y, verts)) {
+                if (!isInsiderTriangle(static_cast<float>(x), static_cast<float>(y), verts)) {
                     continue;
                 }
                 // - 4.计算当前像素中心对应的重心坐标
-                Vector2f P = {x + 0.5f, y + 0.5f};
+                Vector2f P = {static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f};
                 float e_ab = TriangleHelper::edgeFunc(A, B, P);
                 float e_bc = TriangleHelper::edgeFunc(B, C, P);
                 float e_ca = TriangleHelper::edgeFunc(C, A, P);
@@ -103,11 +103,7 @@ class Rasterizer {
 
                 auto depth = b0 * v0.position.z() + b1 * v1.position.z() + b2 * v2.position.z();
                 FragmentData fragment{
-                    Vector3f{
-                        x + 0.5f,
-                        y + 0.5f,
-                        depth
-                    },
+                    lerp(v0.world_position, v1.world_position, v2.world_position),
                     lerp(v0.normal, v1.normal, v2.normal),
                     lerp(v0.texcoord, v1.texcoord, v2.texcoord),
                     lerp(v0.color, v1.color, v2.color),

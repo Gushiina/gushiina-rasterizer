@@ -138,7 +138,7 @@ class Mesh {
                 }
                 else if (size > 3) {
                     // 多边面 三角形分割后存储
-                    for (int i = 1; i < size - 1; ++i) {
+                    for (size_t i = 1; i < size - 1; ++i) {
                         faces.push_back({face[0], face[i], face[i + 1]});
                     }
                 }
