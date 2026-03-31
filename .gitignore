@@ -27,6 +27,7 @@ vcpkg_installed/
 *.txt
 !docs/*.txt
 !README.txt
+!third_party/**/*.txt
 
 # Temporary files
 *.tmp
