@@ -1,4 +1,4 @@
-# Software Rasterizer - 软件光栅化渲染器
+软件光栅化渲染器
 
 <div align="center">
 
