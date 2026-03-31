@@ -1,0 +1,58 @@
+# Build directories
+build/
+bin/
+lib/
+
+# vcpkg dependencies (should be installed on build machine)
+vcpkg_installed/
+
+# IDE settings
+.vscode/
+.vs/
+*.user
+*.suo
+*.opensdf
+*.sdf
+
+# Compiled files
+*.exe
+*.dll
+*.lib
+*.obj
+*.o
+*.pdb
+
+# Debug and log files
+*.log
+*.txt
+!docs/*.txt
+!README.txt
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Runtime generated files
+imgui.ini
+compile_commands.json
+
+# Visual Studio
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# CMake
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.cmake
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Release directory (optional - uncomment if you don't want to include it)
+# release/
