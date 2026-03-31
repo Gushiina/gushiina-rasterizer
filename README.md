@@ -362,5 +362,22 @@ vcpkg install glfw3:x64-windows --recurse
 - 感谢各类图形学教程的作者
 - 感谢开源社区提供的工具和库
 - 感谢AI辅助编程工具的帮助
+- **[GLFW](https://www.glfw.org/)** - 优秀的窗口管理和输入处理库，采用 zlib/libpng 许可证
+- **[Dear ImGui](https://github.com/ocornut/imgui)** - 强大的即时模式GUI库，采用 MIT 许可证
 
 ---
+
+## 📄 第三方许可证
+
+本项目使用了以下第三方库：
+
+| 库 | 许可证 | 许可证文件 |
+|-----|--------|-----------|
+| GLFW | zlib/libpng | `third_party/glfw/COPYING` |
+| Dear ImGui | MIT | `third_party/imgui/LICENSE.txt` |
+
+详细许可证内容请参阅 `third_party/` 目录。
+
+---
+
+**本项目仅供学习和参考。**
