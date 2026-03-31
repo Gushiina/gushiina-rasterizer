@@ -87,7 +87,7 @@ void Pipeline::processTriangle(const Mesh& mesh, const std::vector<FaceIndex>& f
     Vector2f texcoord1 = (face[1].vt < 0 || mesh.texcoords.empty()) ? Vector2f{0, 0} : mesh.texcoords[face[1].vt];
     Vector2f texcoord2 = (face[2].vt < 0 || mesh.texcoords.empty()) ? Vector2f{0, 0} : mesh.texcoords[face[2].vt];
 
-    // 根据顶点Y坐标设置颜色：上方为红色，下方为绿色
+  
     Color color0{Vector3f{255, 255, 255}};   // 白色
     Color color1{Vector3f{255, 255, 255}};   // 白色
     Color color2{Vector3f{255, 255, 255}};   // 白色

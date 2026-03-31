@@ -138,6 +138,18 @@ class RenderContext {
     void enableCullFace() { cull_face_enabled = true; };
     void disableCullFace() { cull_face_enabled = false; };
 
+    // ==================== Getter方法（供ImGui控制面板使用） ====================
+
+    const Vector3f& getLightPosition() const { return light_position; };
+    const Color& getLightColor() const { return light_color; };
+    const Color& getAmbientColor() const { return ambient_color; };
+    float getShininess() const { return shininess; };
+    const Vector3f& getCameraPosition() const { return camera_position; };
+    bool isCullFaceEnabled() const { return cull_face_enabled; };
+    bool isDepthTestEnabled() const { return depth_test_enabled; };
+    int getViewportWidth() const { return viewport.width; };
+    int getViewportHeight() const { return viewport.height; };
+
     // ==================== 内部计算 ====================
 
     void updateMVP() {

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg/master/scripts/ports_sysutils/vcpkg.schema.json",
+  "name": "rasterizer",
+  "version": "1.0.0",
+  "dependencies": [
+    "glfw3",
+    {
+      "name": "imgui",
+      "features": ["glfw-binding", "opengl3-binding"]
+    },
+    "opengl"
+  ]
+}

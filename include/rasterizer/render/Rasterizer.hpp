@@ -114,6 +114,7 @@ class Rasterizer {
                     return b0 * v0_attr + b1 * v1_attr + b2 * v2_attr;
                 };
 
+                // 直接使用屏幕空间z坐标（已经是[0,1]范围）
                 float depth = b0 * sortedVerts[0]->position.z() + b1 * sortedVerts[1]->position.z() + b2 * sortedVerts[2]->position.z();
                 FragmentData fragment{
                     lerp(sortedVerts[0]->world_position, sortedVerts[1]->world_position, sortedVerts[2]->world_position),

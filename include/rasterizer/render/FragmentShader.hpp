@@ -24,9 +24,12 @@ namespace rasterizer {
  * @brief 着色模式枚举
  */
 enum class ShadeMode {
-    Flat,           // 平面着色
-    Phong,          // Phong 着色
-    WireframeDebug  // 线框调试模式（正面红色，背面蓝色）
+    Flat,              // 平面着色
+    Phong,             // Phong 着色
+    Debug,              // 调试模式（法线着色）
+    DepthDebug,         // 深度调试模式（黑白深度图）
+    Gradient,           // 渐变模式（红绿顶点插值）
+    WireframeDebug      // 线框调试模式（正面红色，背面蓝色）
 };
 
 /**
@@ -57,6 +60,12 @@ class FragmentShader {
                 return shadeFlat(fragment, context);
             case ShadeMode::Phong:
                 return shadePhong(fragment, context);
+            case ShadeMode::Debug:
+                return shadeDebug(fragment, context);
+            case ShadeMode::DepthDebug:
+                return shadeDepthDebug(fragment, context);
+            case ShadeMode::Gradient:
+                return shadeGradient(fragment, context);
             case ShadeMode::WireframeDebug:  // 调试模式
                 return shadeWireframeDebug(fragment, context);
             default:
@@ -118,6 +127,83 @@ class FragmentShader {
         float b = (normal.z() + 1.0f) * 0.5f;  // Z分量 -> B
 
         return Color{Vector3f{r * 255.0f, g * 255.0f, b * 255.0f}};
+    }
+
+    /**
+     * @brief 调试模式
+     * @note 使用法线方向着色，不同面显示不同颜色
+     * @note 用于调试模型的三角形面
+     */
+    static Color shadeDebug(const FragmentData& fragment, [[maybe_unused]] const RenderContext& context) {
+        Vector3f normal = fragment.normal.normalize();
+
+        // 根据法线方向给不同面着色
+        float r = std::abs(normal.x()) * 255.0f;
+        float g = std::abs(normal.y()) * 255.0f;
+        float b = std::abs(normal.z()) * 255.0f;
+
+        return Color{Vector3f{r, g, b}};
+    }
+
+    /**
+     * @brief 深度调试模式
+     * @note 输出黑白深度图，近处为白色，远处为黑色
+     */
+    static Color shadeDepthDebug(const FragmentData& fragment, [[maybe_unused]] const RenderContext& context) {
+        // 深度值在屏幕空间
+        float depth = fragment.depth;
+
+        // 根据实际depth范围进行归一化
+        static float minDepth = 1.0f;
+        static float maxDepth = 0.0f;
+        if (depth < minDepth) minDepth = depth;
+        if (depth > maxDepth) maxDepth = depth;
+
+        // 使用归一化的depth
+        float normalizedDepth;
+        if (maxDepth > minDepth) {
+            normalizedDepth = (depth - minDepth) / (maxDepth - minDepth);
+        } else {
+            normalizedDepth = 0.5f;
+        }
+
+        normalizedDepth = std::max(0.0f, std::min(1.0f, normalizedDepth));
+
+        // 反转：近处白色，远处黑色
+        float gray = (1.0f - normalizedDepth) * 255.0f;
+
+        return Color{Vector3f{gray, gray, gray}};
+    }
+
+    /**
+     * @brief 渐变模式
+     * @note 使用红色和绿色作为模型两端的颜色，观察顶点插值效果
+     */
+    static Color shadeGradient(const FragmentData& fragment, [[maybe_unused]] const RenderContext& context) {
+        // 使用深度值作为渐变因子（近处红色，远处绿色）
+        float depth = fragment.depth;
+
+        // 根据实际depth范围进行归一化
+        static float minDepth = 1.0f;
+        static float maxDepth = 0.0f;
+        if (depth < minDepth) minDepth = depth;
+        if (depth > maxDepth) maxDepth = depth;
+
+        float gradientFactor;
+        if (maxDepth > minDepth) {
+            gradientFactor = (depth - minDepth) / (maxDepth - minDepth);
+        } else {
+            gradientFactor = 0.5f;
+        }
+
+        gradientFactor = std::max(0.0f, std::min(1.0f, gradientFactor));
+
+        // 红色 -> 绿色 渐变
+        float r = (1.0f - gradientFactor) * 255.0f;  // 红色渐减
+        float g = gradientFactor * 255.0f;             // 绿色渐增
+        float b = 0.0f;                                // 蓝色为0
+
+        return Color{Vector3f{r, g, b}};
     }
 };
 

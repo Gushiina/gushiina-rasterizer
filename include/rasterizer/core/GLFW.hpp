@@ -141,6 +141,12 @@ class Window {
     GLFWwindow* get() const { return window_; }
 
     /**
+     * @brief 获取GLFW窗口指针（get的别名）
+     * @return GLFWwindow* 原始窗口指针
+     */
+    GLFWwindow* getGLFWWindow() const { return window_; }
+
+    /**
      * @brief 重载 -> 运算符
      * @note 允许直接调用 GLFW 函数，如：window->glfwXXX()
      */

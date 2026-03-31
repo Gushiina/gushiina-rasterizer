@@ -1,7 +1,13 @@
 CompileFlags:
   Add:
     - -std=c++20
+    - -Wall
+    - -Wextra
     - -IC:/cpp_include/glfw-3.4/include
     - -ID:/workplace/rasterizer/include
+    - -ID:/workplace/rasterizer/vcpkg_installed/x64-windows/include
+
+  Remove:
+    - -mwindows
 
 CompilationDatabase: ./build

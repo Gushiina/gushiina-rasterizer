@@ -5,6 +5,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 if(MSVC)
     add_compile_options(/utf-8 /EHsc)
 else()
@@ -14,12 +15,23 @@ endif()
 # 头文件目录
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
-# GLFW 路径
-set(GLFW_INCLUDE_PATH "C:/cpp_include/glfw-3.4/include")
-set(GLFW_LIB_PATH "C:/cpp_include/glfw-3.4/build/src/Release")
+# 尝试使用vcpkg
+find_package(imgui CONFIG QUIET)
+find_package(glfw3 CONFIG QUIET)
 
-include_directories(${GLFW_INCLUDE_PATH})
-link_directories(${GLFW_LIB_PATH})
+if(imgui_FOUND AND glfw3_FOUND)
+    message(STATUS "Using vcpkg imgui and glfw3")
+    set(USE_VCPKG ON)
+else()
+    message(STATUS "vcpkg not found, using manual GLFW")
+    set(USE_VCPKG OFF)
+    
+    # GLFW 路径（备用）
+    set(GLFW_INCLUDE_PATH "C:/cpp_include/glfw-3.4/include")
+    set(GLFW_LIB_PATH "C:/cpp_include/glfw-3.4/build/src/Release")
+    include_directories(${GLFW_INCLUDE_PATH})
+    link_directories(${GLFW_LIB_PATH})
+endif()
 
 # 源文件
 file(GLOB_RECURSE SOURCES
@@ -28,14 +40,17 @@ file(GLOB_RECURSE SOURCES
 
 add_executable(rasterizer ${SOURCES})
 
-# 复制 GLFW DLL 到输出目录
-add_custom_command(TARGET rasterizer POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${GLFW_LIB_PATH}/glfw3.dll"
-    "$<TARGET_FILE_DIR:rasterizer>"
-)
-
-# 链接 GLFW 和系统库
-target_link_libraries(rasterizer glfw3dll)
-target_link_libraries(rasterizer opengl32)
-target_link_libraries(rasterizer gdi32)
+if(USE_VCPKG)
+    # 使用vcpkg的ImGui（bindings已包含在主库中）
+    target_link_libraries(rasterizer PRIVATE glfw imgui::imgui opengl32)
+else()
+    # 使用手动配置的GLFW
+    add_custom_command(TARGET rasterizer POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${GLFW_LIB_PATH}/glfw3.dll"
+        "$<TARGET_FILE_DIR:rasterizer>"
+    )
+    target_link_libraries(rasterizer glfw3dll)
+    target_link_libraries(rasterizer opengl32)
+    target_link_libraries(rasterizer gdi32)
+endif()
